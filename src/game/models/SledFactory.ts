@@ -141,5 +141,26 @@ export function createSledMesh(id: SledId): THREE.Group {
     group.add(prow);
   }
 
+  // Attach glowing rocket flame exhaust cones to all sleds for Nitro Boost
+  const flameMat = new THREE.MeshStandardMaterial({
+    color: 0xf97316,
+    emissive: 0xea580c,
+    emissiveIntensity: 1.5,
+    flatShading: true,
+    transparent: true,
+    opacity: 0.9,
+  });
+  const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.85, 6), flameMat);
+  flameL.rotation.x = Math.PI / 2;
+  flameL.position.set(-0.35, 0.24, 1.55);
+  flameL.visible = false;
+  group.add(flameL);
+
+  const flameR = flameL.clone();
+  flameR.position.x = 0.35;
+  group.add(flameR);
+
+  group.userData.flames = [flameL, flameR];
+
   return group;
 }

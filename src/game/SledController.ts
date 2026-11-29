@@ -128,6 +128,20 @@ export class SledController {
     this.group.position.set(pos.x, pos.y, pos.z);
     this.group.rotation.set(0, this.yaw, this.visualBank);
 
+    // Animate Rocket Exhaust Flames
+    const sledGroup = this.group.children[0];
+    const flames: THREE.Mesh[] | undefined = sledGroup?.userData?.flames;
+    if (flames) {
+      const boosting = input.boost && this.boostEnergy > 1;
+      for (const flame of flames) {
+        flame.visible = boosting;
+        if (boosting) {
+          const flicker = 0.85 + Math.random() * 0.55;
+          flame.scale.set(1, flicker, 1);
+        }
+      }
+    }
+
     // Drift Physics: lateral slip check
     const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const lateralSpeed = vel.x * right.x + vel.z * right.z;
