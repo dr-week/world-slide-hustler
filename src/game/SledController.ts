@@ -93,7 +93,10 @@ export class SledController {
 
     if (!this.isGrounded) {
       this.airtime += dt;
-      if (input.spin) this.trickSpin += 7.5 * dt;
+      if (input.spin || input.left || input.right) {
+        const dir = input.right ? -1 : 1;
+        this.trickSpin += 7.5 * dir * dt;
+      }
       if (input.flip) this.trickFlip += 6.5 * dt;
     } else {
       if (!wasGrounded) {

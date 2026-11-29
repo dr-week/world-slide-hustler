@@ -24,6 +24,7 @@ export function TouchControlsHUD({ onInput }: TouchControlsHUDProps) {
         <button style={btnStyle} onPointerDown={() => onInput({ right: true })} onPointerUp={() => onInput({ right: false })} onPointerLeave={() => onInput({ right: false })}>▶</button>
       </div>
       <div style={{ display: 'flex', gap: 10, pointerEvents: 'auto' }}>
+        <button style={btnStyle} onPointerDown={() => onInput({ flip: true })} onPointerUp={() => onInput({ flip: false })} onPointerLeave={() => onInput({ flip: false })}>FLIP</button>
         <button style={btnStyle} onPointerDown={() => onInput({ jump: true })} onPointerUp={() => onInput({ jump: false })}>JUMP</button>
         <button style={{ ...btnStyle, background: 'rgba(234, 88, 12, 0.7)' }} onPointerDown={() => onInput({ boost: true })} onPointerUp={() => onInput({ boost: false })}>🚀</button>
       </div>
