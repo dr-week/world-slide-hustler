@@ -98,10 +98,25 @@ export function createSledMesh(id: SledId): THREE.Group {
     runnerR.position.x = 0.45;
     group.add(runnerR);
   } else if (id === 'rocket') {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.2, 2.4), flatMat(0xdc2626));
-    body.position.y = 0.15;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.28, 2.2), flatMat(0xdc2626));
+    body.position.y = 0.2;
     body.castShadow = true;
     group.add(body);
+
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 6), flatMat(0xf97316));
+    nose.rotation.x = -Math.PI / 2;
+    nose.position.set(0, 0.24, -1.45);
+    nose.castShadow = true;
+    group.add(nose);
+
+    const finL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.7), flatMat(0xdc2626));
+    finL.position.set(-0.62, 0.3, 0.8);
+    finL.rotation.z = 0.45;
+    group.add(finL);
+    const finR = finL.clone();
+    finR.position.x = 0.62;
+    finR.rotation.z = -0.45;
+    group.add(finR);
 
     const thrusterL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.7, 6), flatMat(0x475569));
     thrusterL.rotation.x = Math.PI / 2;

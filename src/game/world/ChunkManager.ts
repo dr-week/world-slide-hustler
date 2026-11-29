@@ -333,13 +333,21 @@ export class ChunkManager {
       trunk.castShadow = true;
       g.add(trunk);
 
-      const foliage = new THREE.Mesh(
-        new THREE.ConeGeometry(1.6, 3.8, 6),
+      const foliage1 = new THREE.Mesh(
+        new THREE.ConeGeometry(1.7, 2.6, 6),
         new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorA, flatShading: true })
       );
-      foliage.position.y = 3.2;
-      foliage.castShadow = true;
-      g.add(foliage);
+      foliage1.position.y = 2.6;
+      foliage1.castShadow = true;
+      g.add(foliage1);
+
+      const snowCap = new THREE.Mesh(
+        new THREE.ConeGeometry(1.15, 1.8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true })
+      );
+      snowCap.position.y = 4.1;
+      snowCap.castShadow = true;
+      g.add(snowCap);
     } else {
       const rock = new THREE.Mesh(
         new THREE.DodecahedronGeometry(1.35, 0),
