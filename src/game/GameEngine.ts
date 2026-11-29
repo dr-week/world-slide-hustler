@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
-import { BiomeConfig } from './world/Biomes';
+import { BiomeConfig, getRandomBiome } from './world/Biomes';
 import { ChunkManager } from './world/ChunkManager';
 import { CharacterId, createCharacterMesh } from './models/CharacterFactory';
 import { SledConfig, createSledMesh } from './models/SledFactory';
@@ -36,6 +36,7 @@ export class GameEngine {
   private lastTime = 0;
   private isRunning = false;
   private topSpeed = 0;
+  private nextBiomeDistance = 300;
   private onStats: (stats: GameStats) => void;
 
   constructor(
@@ -120,6 +121,7 @@ export class GameEngine {
     this.characterId = characterId;
     this.sledConfig = sledConfig;
     this.topSpeed = 0;
+    this.nextBiomeDistance = 300;
 
     this.scene.background = new THREE.Color(biome.skyColor);
     this.scene.fog = new THREE.FogExp2(biome.fogColor, 0.0065);
@@ -161,6 +163,33 @@ export class GameEngine {
         this.sledController.boostEnergy = Math.min(100, this.sledController.boostEnergy + coinsPicked * 25);
         this.sledController.lastTrickText = `COIN +${coinsPicked * 100}!`;
         this.sledController.trickTimer = 1.2;
+      }
+
+      // Check Glowing Booster Ramps
+      if (this.chunkManager.checkBoosterRamps(new THREE.Vector3(pPos.x, pPos.y, pPos.z), now * 0.001)) {
+        const yaw = this.sledController.group.rotation.y;
+        this.sledController.body.applyImpulse(
+          { x: -Math.sin(yaw) * 32, y: 20, z: -Math.cos(yaw) * 32 },
+          true
+        );
+        this.sledController.score += 250;
+        this.sledController.boostEnergy = 100;
+        this.sledController.lastTrickText = 'BOOST RAMP! +250';
+        this.sledController.trickTimer = 1.6;
+      }
+
+      // Dynamic Random Biome Transition every 300m downhill
+      if (this.sledController.distance >= this.nextBiomeDistance) {
+        this.nextBiomeDistance += 300;
+        let next = getRandomBiome();
+        if (next.id === this.biome.id) next = getRandomBiome();
+        this.biome = next;
+        this.scene.background = new THREE.Color(next.skyColor);
+        this.scene.fog = new THREE.FogExp2(next.fogColor, 0.0065);
+        this.sunLight.color.setHex(next.sunColor);
+        this.chunkManager.setBiome(next);
+        this.sledController.lastTrickText = `ENTERING ${next.name.toUpperCase()}!`;
+        this.sledController.trickTimer = 2.0;
       }
 
       // Race-Car Fixed Chase Camera (locked behind sled heading, looking down-slope)

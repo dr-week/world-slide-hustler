@@ -1,4 +1,4 @@
-export type BiomeId = 'alps' | 'sahara' | 'tokyo' | 'amazon' | 'iceland';
+export type BiomeId = 'alps' | 'sahara' | 'tokyo' | 'amazon' | 'iceland' | 'city';
 
 export interface BiomeConfig {
   id: BiomeId;
@@ -103,6 +103,23 @@ export const BIOMES: Record<BiomeId, BiomeConfig> = {
     obstacleColorA: 0x37474f,
     obstacleColorB: 0xb2ebf2,
     particleColor: 0xe0f7fa,
+  },
+  city: {
+    id: 'city',
+    name: 'Cyber City',
+    country: 'Neon Metropolis',
+    emoji: '🌆',
+    skyColor: 0x1e1b4b,
+    fogColor: 0x312e81,
+    sunColor: 0xf472b6,
+    groundColorPrimary: 0x1e293b,
+    groundColorSecondary: 0x0f172a,
+    groundColorAccent: 0x06b6d4,
+    friction: 0.02,
+    slopeSteepness: 0.25,
+    obstacleColorA: 0xec4899,
+    obstacleColorB: 0x334155,
+    particleColor: 0x22d3ee,
   },
 };
 

@@ -15,6 +15,7 @@ interface ChunkData {
   colliders: RAPIER.Collider[];
   rigidBodies: RAPIER.RigidBody[];
   coins: { mesh: THREE.Mesh; worldPos: THREE.Vector3; collected: boolean }[];
+  ramps: { mesh: THREE.Group; glowMat: THREE.MeshStandardMaterial; worldPos: THREE.Vector3; triggered: boolean }[];
 }
 
 export class ChunkManager {
@@ -106,6 +107,21 @@ export class ChunkManager {
     return picked;
   }
 
+  public checkBoosterRamps(playerPos: THREE.Vector3, timeSec: number): boolean {
+    let launched = false;
+    const pulse = 1.0 + Math.sin(timeSec * 8) * 0.6;
+    for (const chunk of this.chunks.values()) {
+      for (const ramp of chunk.ramps) {
+        ramp.glowMat.emissiveIntensity = pulse;
+        if (!ramp.triggered && ramp.worldPos.distanceToSquared(playerPos) < 12.0) {
+          ramp.triggered = true;
+          launched = true;
+        }
+      }
+    }
+    return launched;
+  }
+
   private createChunk(cx: number, cz: number, key: string) {
     const worldX = cx * CHUNK_SIZE;
     const worldZ = cz * CHUNK_SIZE;
@@ -175,6 +191,7 @@ export class ChunkManager {
     const rigidBodies: RAPIER.RigidBody[] = [hfBody];
     const obstacles = new THREE.Group();
     const coins: { mesh: THREE.Mesh; worldPos: THREE.Vector3; collected: boolean }[] = [];
+    const ramps: { mesh: THREE.Group; glowMat: THREE.MeshStandardMaterial; worldPos: THREE.Vector3; triggered: boolean }[] = [];
 
     // Don't spawn obstacles right on the starting spawn chunk (0, 0)
     if (!(cx === 0 && cz === 0)) {
@@ -188,7 +205,37 @@ export class ChunkManager {
         const oz = worldZ + (r2 - 0.5) * (CHUNK_SIZE - 8);
         const oy = this.getHeight(ox, oz);
 
-        if (i % 3 === 0) {
+        if (i === 0) {
+          // Spawn Glowing Booster Ramp
+          const rampGroup = new THREE.Group();
+          const rampBase = new THREE.Mesh(
+            new THREE.BoxGeometry(3.6, 0.45, 5.2),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, flatShading: true })
+          );
+          rampBase.rotation.x = 0.25;
+          rampBase.castShadow = true;
+          rampGroup.add(rampBase);
+
+          const glowMat = new THREE.MeshStandardMaterial({
+            color: 0x22d3ee,
+            emissive: 0x06b6d4,
+            emissiveIntensity: 1.4,
+            flatShading: true,
+          });
+          const neonStrip = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 4.8), glowMat);
+          neonStrip.position.y = 0.25;
+          neonStrip.rotation.x = 0.25;
+          rampGroup.add(neonStrip);
+
+          rampGroup.position.set(ox, oy + 0.35, oz);
+          obstacles.add(rampGroup);
+          ramps.push({
+            mesh: rampGroup,
+            glowMat,
+            worldPos: new THREE.Vector3(ox, oy + 0.5, oz),
+            triggered: false,
+          });
+        } else if (i % 3 === 0) {
           // Spawn Boost Coin
           const coinMesh = new THREE.Mesh(
             new THREE.OctahedronGeometry(0.85, 0),
@@ -207,16 +254,16 @@ export class ChunkManager {
             collected: false,
           });
         } else {
-          // Spawn Biome Obstacle (Tree / Rock / Pillar)
-          const obsGroup = this.createObstacleMesh(i % 2 === 0);
+          // Spawn Biome Obstacle (Tree / Rock / House / Skyscraper)
+          const obsGroup = this.createObstacleMesh(i % 3, this.biome.id === 'city');
           obsGroup.position.set(ox, oy, oz);
           obstacles.add(obsGroup);
 
           const obsBody = this.world.createRigidBody(
-            RAPIER.RigidBodyDesc.fixed().setTranslation(ox, oy + 1.5, oz)
+            RAPIER.RigidBodyDesc.fixed().setTranslation(ox, oy + 1.8, oz)
           );
           const obsCol = this.world.createCollider(
-            RAPIER.ColliderDesc.cylinder(1.5, 0.85).setRestitution(0.4),
+            RAPIER.ColliderDesc.cylinder(1.8, 1.05).setRestitution(0.4),
             obsBody
           );
           rigidBodies.push(obsBody);
@@ -236,12 +283,46 @@ export class ChunkManager {
       colliders,
       rigidBodies,
       coins,
+      ramps,
     });
   }
 
-  private createObstacleMesh(isTree: boolean): THREE.Group {
+  private createObstacleMesh(variant: number, isCity: boolean): THREE.Group {
     const g = new THREE.Group();
-    if (isTree) {
+    if (isCity || variant === 2) {
+      // Low-Poly House / Skyscraper
+      const h = isCity ? 6 + (variant * 3) : 2.8;
+      const building = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, h, 2.6),
+        new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorB, flatShading: true })
+      );
+      building.position.y = h / 2;
+      building.castShadow = true;
+      g.add(building);
+
+      if (isCity) {
+        const neonRoof = new THREE.Mesh(
+          new THREE.BoxGeometry(2.7, 0.35, 2.7),
+          new THREE.MeshStandardMaterial({
+            color: this.biome.obstacleColorA,
+            emissive: this.biome.obstacleColorA,
+            emissiveIntensity: 0.9,
+            flatShading: true,
+          })
+        );
+        neonRoof.position.y = h + 0.15;
+        g.add(neonRoof);
+      } else {
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(2.1, 1.8, 4),
+          new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorA, flatShading: true })
+        );
+        roof.position.y = h + 0.9;
+        roof.rotation.y = Math.PI / 4;
+        roof.castShadow = true;
+        g.add(roof);
+      }
+    } else if (variant === 0) {
       const trunk = new THREE.Mesh(
         new THREE.CylinderGeometry(0.35, 0.5, 1.6, 5),
         new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorB, flatShading: true })
