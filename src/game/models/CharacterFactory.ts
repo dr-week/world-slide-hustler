@@ -189,6 +189,24 @@ export function createCharacterMesh(id: CharacterId): THREE.Group {
     const mohawk = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.5), flatMat(0xec4899, 0xbe185d));
     mohawk.position.set(0, 1.75, 0.08);
     group.add(mohawk);
+  } else if (id === 'saiyan') {
+    // Spiky Golden Super Saiyan Hair
+    const hairMat = flatMat(0xfacc15, 0xca8a04);
+    for (let i = -2; i <= 2; i++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 4), hairMat);
+      spike.position.set(i * 0.12, 1.78 - Math.abs(i) * 0.05, 0.08);
+      spike.rotation.z = -i * 0.28;
+      group.add(spike);
+    }
+  } else if (id === 'anime_sword') {
+    // Spiky dark hair + Katana on back
+    const hair = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), flatMat(0x7f1d1d));
+    hair.position.set(0, 1.62, 0.08);
+    group.add(hair);
+    const katana = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.35, 0.08), flatMat(0xe2e8f0));
+    katana.position.set(-0.18, 0.95, 0.3);
+    katana.rotation.z = -0.45;
+    group.add(katana);
   }
 
   return group;
