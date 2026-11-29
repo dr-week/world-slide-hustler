@@ -254,20 +254,26 @@ export class GameEngine {
         this.sledController.trickTimer = 3.2;
       }
 
-      // Race-Car Fixed Chase Camera (locked behind sled heading, looking down-slope)
+      // Race-Car Fixed Chase Camera + Low-Angle Speed Drop + Micro Shake
       const yaw = this.sledController.group.rotation.y;
       const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const speedRatio = Math.min(1, this.sledController.speedKmh / 160);
+      const camY = 3.8 - speedRatio * 1.4;
 
       const targetCamPos = new THREE.Vector3(pPos.x, pPos.y, pPos.z)
-        .addScaledVector(forward, -8.5)
-        .add(new THREE.Vector3(0, 3.8, 0));
+        .addScaledVector(forward, -8.5 + speedRatio * 1.2)
+        .add(new THREE.Vector3(0, camY, 0));
 
       this.camera.position.lerp(targetCamPos, 0.24);
+      if (this.sledController.speedKmh > 120 || this.input.boost) {
+        this.camera.position.x += (Math.random() - 0.5) * 0.08;
+        this.camera.position.y += (Math.random() - 0.5) * 0.08;
+      }
       const lookTarget = new THREE.Vector3(pPos.x, pPos.y - 1.2, pPos.z).addScaledVector(forward, 12);
       this.camera.lookAt(lookTarget);
 
-      // Dynamic FOV with speed
-      const targetFov = Math.min(88, 62 + this.sledController.speedKmh * 0.18);
+      // Hyper-Speed FOV Warp (62 -> 96 deg)
+      const targetFov = Math.min(96, 62 + this.sledController.speedKmh * 0.24);
       this.camera.fov += (targetFov - this.camera.fov) * 0.08;
       this.camera.updateProjectionMatrix();
 
