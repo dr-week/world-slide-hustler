@@ -9,6 +9,7 @@ import { SpeedLinesHUD } from './components/hud/SpeedLinesHUD';
 import { ColorGradeHUD } from './components/hud/ColorGradeHUD';
 import { SmartHintHUD } from './components/hud/SmartHintHUD';
 import { WorldMapHUD } from './components/hud/WorldMapHUD';
+import { MissionHUD } from './components/hud/MissionHUD';
 import { CockpitHUD } from './components/hud/CockpitHUD';
 import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
 import { GarageModal } from './components/garage/GarageModal';
@@ -59,6 +60,7 @@ export default function App() {
       <CockpitHUD active={!!stats.firstPerson} speedKmh={stats.speedKmh} />
       <SpeedLinesHUD speedKmh={stats.speedKmh} />
       <WorldMapHUD biomeName={stats.biomeName} biomeEmoji={stats.biomeEmoji} distance={stats.distance} />
+      <MissionHUD coins={stats.coins ?? 0} missionText={stats.missionText ?? ''} />
       <SmartHintHUD trickText={stats.trickText} />
 
       <TopHUD

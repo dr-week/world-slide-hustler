@@ -21,6 +21,7 @@ import { WaterModule } from './modules/WaterModule';
 import { AuraModule } from './modules/AuraModule';
 import { NearMissModule } from './modules/NearMissModule';
 import { ZeroDayModule } from './modules/ZeroDayModule';
+import { MissionModule } from './modules/MissionModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -32,6 +33,8 @@ export interface GameStats {
   biomeEmoji: string;
   topSpeed: number;
   firstPerson?: boolean;
+  coins?: number;
+  missionText?: string;
 }
 
 export class GameEngine {
@@ -56,6 +59,7 @@ export class GameEngine {
   private nextBiomeDistance = 400;
   private skyDropTimer = 0;
   private firstPerson = false;
+  private missionModule = new MissionModule();
   private modules: GameModule[] = [
     new ParticleTrailModule(),
     new CheatCodeModule(),
@@ -71,6 +75,7 @@ export class GameEngine {
     new AuraModule(),
     new NearMissModule(),
     new ZeroDayModule(),
+    this.missionModule,
   ];
   private onStats: (stats: GameStats) => void;
 
@@ -309,6 +314,8 @@ export class GameEngine {
         biomeEmoji: this.biome.emoji,
         topSpeed: this.topSpeed,
         firstPerson: this.firstPerson,
+        coins: this.missionModule.coins,
+        missionText: this.missionModule.getCurrentMissionText(ctx),
       });
     }
 
