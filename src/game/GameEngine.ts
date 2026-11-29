@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer, RenderPass, BloomEffect, ChromaticAberrationEffect, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect, EffectPass } from 'postprocessing';
 import RAPIER from '@dimforge/rapier3d-compat';
-import { BiomeConfig, getRandomBiome } from './world/Biomes';
+import { BiomeConfig, BiomeId, getRandomBiome } from './world/Biomes';
 import { ChunkManager } from './world/ChunkManager';
 import { CharacterId, createCharacterMesh } from './models/CharacterFactory';
-import { SledConfig, createSledMesh } from './models/SledFactory';
+import { SledConfig, SledId, SLEDS, createSledMesh } from './models/SledFactory';
 import { InputState, SledController } from './SledController';
 import { GameModule } from './modules/GameModule';
 import { ParticleTrailModule } from './modules/ParticleTrailModule';
@@ -277,9 +277,18 @@ export class GameEngine {
         if (this.skyDropTimer <= 0) {
           let next = getRandomBiome();
           if (next.id === this.biome.id) next = getRandomBiome();
-          this.resetRun(next, this.characterId, this.sledConfig);
-          this.sledController.lastTrickText = `LEVEL UP: ${next.name.toUpperCase()}!`;
-          this.sledController.trickTimer = 2.0;
+          const biomeSledMap: Record<BiomeId, SledId> = {
+            alps: 'wooden',
+            sahara: 'dune',
+            tokyo: 'cyber',
+            amazon: 'viking',
+            iceland: 'rocket',
+            city: 'cyber',
+          };
+          const morphedSled = SLEDS[biomeSledMap[next.id]];
+          this.resetRun(next, this.characterId, morphedSled);
+          this.sledController.lastTrickText = `${next.name.toUpperCase()} • ${morphedSled.emoji} ${morphedSled.name.toUpperCase()}!`;
+          this.sledController.trickTimer = 2.2;
         }
       } else if (this.sledController.distance >= this.nextBiomeDistance) {
         this.skyDropTimer = 3.5;
