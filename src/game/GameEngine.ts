@@ -47,7 +47,8 @@ export class GameEngine {
   private lastTime = 0;
   private isRunning = false;
   private topSpeed = 0;
-  private nextBiomeDistance = 300;
+  private nextBiomeDistance = 400;
+  private skyDropTimer = 0;
   private modules: GameModule[] = [
     new ParticleTrailModule(),
     new CheatCodeModule(),
@@ -221,18 +222,28 @@ export class GameEngine {
         this.sledController.trickTimer = 1.6;
       }
 
-      // Dynamic Random Biome Transition every 300m downhill
-      if (this.sledController.distance >= this.nextBiomeDistance) {
-        this.nextBiomeDistance += 300;
-        let next = getRandomBiome();
-        if (next.id === this.biome.id) next = getRandomBiome();
-        this.biome = next;
-        this.scene.background = new THREE.Color(next.skyColor);
-        this.scene.fog = new THREE.FogExp2(next.fogColor, 0.0065);
-        this.sunLight.color.setHex(next.sunColor);
-        this.chunkManager.setBiome(next);
-        this.sledController.lastTrickText = `ENTERING ${next.name.toUpperCase()}!`;
-        this.sledController.trickTimer = 2.0;
+      // Safety floor: never fall infinitely through terrain during normal play
+      if (this.skyDropTimer <= 0 && pPos.y < groundH - 12) {
+        this.sledController.body.setTranslation({ x: pPos.x, y: groundH + 2.5, z: pPos.z }, true);
+        this.sledController.body.setLinvel({ x: 0, y: 0, z: -25 }, true);
+      }
+
+      // Level Complete -> 3.5s Sky-Drop through clouds while loading next random world
+      if (this.skyDropTimer > 0) {
+        this.skyDropTimer -= dt;
+        this.sledController.body.setLinvel({ x: 0, y: -18, z: -30 }, true);
+        if (this.skyDropTimer <= 0) {
+          let next = getRandomBiome();
+          if (next.id === this.biome.id) next = getRandomBiome();
+          this.resetRun(next, this.characterId, this.sledConfig);
+          this.sledController.lastTrickText = `LEVEL UP: ${next.name.toUpperCase()}!`;
+          this.sledController.trickTimer = 2.0;
+        }
+      } else if (this.sledController.distance >= this.nextBiomeDistance) {
+        this.skyDropTimer = 3.5;
+        this.sledController.body.applyImpulse({ x: 0, y: 35, z: -20 }, true);
+        this.sledController.lastTrickText = 'LEVEL COMPLETE! SKY DROP!';
+        this.sledController.trickTimer = 3.2;
       }
 
       // Race-Car Fixed Chase Camera (locked behind sled heading, looking down-slope)
