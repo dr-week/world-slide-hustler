@@ -128,6 +128,47 @@ export class SledController {
     this.group.position.set(pos.x, pos.y, pos.z);
     this.group.rotation.set(0, this.yaw, this.visualBank);
 
+    // Drift Physics: lateral slip check
+    const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const lateralSpeed = vel.x * right.x + vel.z * right.z;
+    if (this.isGrounded && Math.abs(lateralSpeed) > 6.5 && Math.abs(steerInput) > 0) {
+      this.score += Math.round(18 * dt);
+      this.boostEnergy = Math.min(100, this.boostEnergy + 12 * dt);
+      if (!this.lastTrickText) {
+        this.lastTrickText = 'DRIFTING!';
+        this.trickTimer = 0.4;
+      }
+    }
+
+    // Animate Character Limbs (Arms, Legs, Torso)
+    const charGroup = this.group.children[1];
+    const limbs = charGroup?.userData?.limbs;
+    if (limbs) {
+      const { armL, armR, legL, legR, torso } = limbs;
+      if (!this.isGrounded) {
+        // Jump / Airtime pose: arms up, legs tucked
+        armL.rotation.z = THREE.MathUtils.lerp(armL.rotation.z, -1.3, 10 * dt);
+        armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 1.3, 10 * dt);
+        legL.rotation.x = THREE.MathUtils.lerp(legL.rotation.x, 0.45, 10 * dt);
+        legR.rotation.x = THREE.MathUtils.lerp(legR.rotation.x, 0.45, 10 * dt);
+        torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.05, 10 * dt);
+      } else if (input.boost) {
+        // Nitro Boost aerodynamic tuck
+        armL.rotation.z = THREE.MathUtils.lerp(armL.rotation.z, -0.2, 12 * dt);
+        armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 0.2, 12 * dt);
+        legL.rotation.x = THREE.MathUtils.lerp(legL.rotation.x, 0, 12 * dt);
+        legR.rotation.x = THREE.MathUtils.lerp(legR.rotation.x, 0, 12 * dt);
+        torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.45, 12 * dt);
+      } else {
+        // Carving / Drifting balance pose
+        armL.rotation.z = THREE.MathUtils.lerp(armL.rotation.z, -0.35 - steerInput * 0.45, 10 * dt);
+        armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 0.35 - steerInput * 0.45, 10 * dt);
+        legL.rotation.x = THREE.MathUtils.lerp(legL.rotation.x, steerInput * 0.15, 10 * dt);
+        legR.rotation.x = THREE.MathUtils.lerp(legR.rotation.x, -steerInput * 0.15, 10 * dt);
+        torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.18, 10 * dt);
+      }
+    }
+
     // Stats
     const speedMs = Math.hypot(vel.x, vel.y, vel.z);
     this.speedKmh = Math.round(speedMs * 3.6);

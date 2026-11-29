@@ -66,11 +66,43 @@ export function createCharacterMesh(id: CharacterId): THREE.Group {
   torso.castShadow = true;
   group.add(torso);
 
-  // Legs (seated)
-  const legs = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.65), flatMat(legColor));
-  legs.position.set(0, 0.25, -0.2);
-  legs.castShadow = true;
-  group.add(legs);
+  // Articulated Left & Right Arms
+  const armL = new THREE.Group();
+  armL.position.set(-0.42, 1.0, 0);
+  const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.2), flatMat(torsoColor));
+  armLMesh.position.set(0, -0.25, -0.1);
+  armLMesh.rotation.x = -0.35;
+  armLMesh.castShadow = true;
+  armL.add(armLMesh);
+  group.add(armL);
+
+  const armR = new THREE.Group();
+  armR.position.set(0.42, 1.0, 0);
+  const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.2), flatMat(torsoColor));
+  armRMesh.position.set(0, -0.25, -0.1);
+  armRMesh.rotation.x = -0.35;
+  armRMesh.castShadow = true;
+  armR.add(armRMesh);
+  group.add(armR);
+
+  // Articulated Left & Right Legs
+  const legL = new THREE.Group();
+  legL.position.set(-0.18, 0.35, -0.05);
+  const legLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.62), flatMat(legColor));
+  legLMesh.position.set(0, -0.05, -0.25);
+  legLMesh.castShadow = true;
+  legL.add(legLMesh);
+  group.add(legL);
+
+  const legR = new THREE.Group();
+  legR.position.set(0.18, 0.35, -0.05);
+  const legRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.62), flatMat(legColor));
+  legRMesh.position.set(0, -0.05, -0.25);
+  legRMesh.castShadow = true;
+  legR.add(legRMesh);
+  group.add(legR);
+
+  group.userData.limbs = { armL, armR, legL, legR, torso };
 
   // Head
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), flatMat(id === 'ninja' ? 0x111827 : skinColor));
