@@ -9,6 +9,7 @@ export interface InputState {
   boost: boolean;
   spin?: boolean;
   flip?: boolean;
+  roll?: boolean;
 }
 
 export class SledController {
@@ -31,6 +32,7 @@ export class SledController {
   private visualBank = 0;
   private trickSpin = 0;
   private trickFlip = 0;
+  private trickRoll = 0;
 
   constructor(
     world: RAPIER.World,
@@ -98,6 +100,7 @@ export class SledController {
         this.trickSpin += 7.5 * dir * dt;
       }
       if (input.flip) this.trickFlip += 6.5 * dt;
+      if (input.roll) this.trickRoll += 8.0 * dt;
     } else {
       if (!wasGrounded) {
         let trickPts = 0;
@@ -109,6 +112,10 @@ export class SledController {
         if (this.trickFlip >= 4.5) {
           trickPts += 400;
           label = label ? 'DOUBLE STUNT! +700' : 'BACKFLIP! +400';
+        }
+        if (this.trickRoll >= 4.5) {
+          trickPts += 350;
+          label = label ? 'TRIPLE STUNT! +1050' : 'BARREL ROLL! +350';
         }
         if (trickPts === 0 && this.airtime > 0.65) {
           trickPts = Math.round(this.airtime * 150);
@@ -124,6 +131,7 @@ export class SledController {
       this.airtime = 0;
       this.trickSpin *= Math.max(0, 1 - 12 * dt);
       this.trickFlip *= Math.max(0, 1 - 12 * dt);
+      this.trickRoll *= Math.max(0, 1 - 12 * dt);
     }
 
     if (this.trickTimer > 0) {
@@ -160,7 +168,7 @@ export class SledController {
 
     // Sync Three.js mesh with smooth yaw, snowboard carve bank & mid-air tricks
     this.group.position.set(pos.x, pos.y, pos.z);
-    this.group.rotation.set(this.trickFlip, this.yaw + this.trickSpin, this.visualBank);
+    this.group.rotation.set(this.trickFlip, this.yaw + this.trickSpin, this.visualBank + this.trickRoll);
 
     // Animate Rocket Exhaust Flames
     const sledGroup = this.group.children[0];

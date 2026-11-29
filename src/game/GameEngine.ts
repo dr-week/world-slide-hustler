@@ -329,6 +329,7 @@ export class GameEngine {
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.input.boost = true;
     if (e.code === 'KeyQ' || e.code === 'KeyE') this.input.spin = true;
     if (e.code === 'KeyS' || e.code === 'ArrowDown') this.input.flip = true;
+    if (e.code === 'KeyZ') this.input.roll = true;
     if (e.code === 'KeyC') this.firstPerson = !this.firstPerson;
   };
 
@@ -339,6 +340,7 @@ export class GameEngine {
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.input.boost = false;
     if (e.code === 'KeyQ' || e.code === 'KeyE') this.input.spin = false;
     if (e.code === 'KeyS' || e.code === 'ArrowDown') this.input.flip = false;
+    if (e.code === 'KeyZ') this.input.roll = false;
   };
 
   public destroy() {
