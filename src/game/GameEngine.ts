@@ -29,6 +29,7 @@ export interface GameStats {
   biomeName: string;
   biomeEmoji: string;
   topSpeed: number;
+  firstPerson?: boolean;
 }
 
 export class GameEngine {
@@ -303,6 +304,7 @@ export class GameEngine {
         biomeName: this.biome.name,
         biomeEmoji: this.biome.emoji,
         topSpeed: this.topSpeed,
+        firstPerson: this.firstPerson,
       });
     }
 
