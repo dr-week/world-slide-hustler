@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer, RenderPass, BloomEffect, EffectPass } from 'postprocessing';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { BiomeConfig, getRandomBiome } from './world/Biomes';
 import { ChunkManager } from './world/ChunkManager';
@@ -44,6 +45,7 @@ export class GameEngine {
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private renderer: THREE.WebGLRenderer;
+  private composer: EffectComposer;
   private world!: RAPIER.World;
   private chunkManager!: ChunkManager;
   private sledController!: SledController;
@@ -115,6 +117,10 @@ export class GameEngine {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.1;
     container.appendChild(this.renderer.domElement);
+
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer.addPass(new EffectPass(this.camera, new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.75 })));
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -323,7 +329,7 @@ export class GameEngine {
       });
     }
 
-    this.renderer.render(this.scene, this.camera);
+    this.composer.render();
   };
 
   private handleResize = () => {
@@ -331,6 +337,7 @@ export class GameEngine {
     this.camera.aspect = this.container.clientWidth / this.container.clientHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+    this.composer.setSize(this.container.clientWidth, this.container.clientHeight);
   };
 
   private handleKeyDown = (e: KeyboardEvent) => {
