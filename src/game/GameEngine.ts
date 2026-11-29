@@ -19,6 +19,8 @@ import { CyberBillboardModule } from './modules/CyberBillboardModule';
 import { AIRivalsModule } from './modules/AIRivalsModule';
 import { WaterModule } from './modules/WaterModule';
 import { AuraModule } from './modules/AuraModule';
+import { NearMissModule } from './modules/NearMissModule';
+import { ZeroDayModule } from './modules/ZeroDayModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -67,6 +69,8 @@ export class GameEngine {
     new AIRivalsModule(),
     new WaterModule(),
     new AuraModule(),
+    new NearMissModule(),
+    new ZeroDayModule(),
   ];
   private onStats: (stats: GameStats) => void;
 
