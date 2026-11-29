@@ -12,6 +12,7 @@ import { CheatCodeModule } from './modules/CheatCodeModule';
 import { WeatherModule } from './modules/WeatherModule';
 import { SoundSynthModule } from './modules/SoundSynthModule';
 import { GamificationModule } from './modules/GamificationModule';
+import { AutoSkillModule } from './modules/AutoSkillModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -50,6 +51,7 @@ export class GameEngine {
     new WeatherModule(),
     new SoundSynthModule(),
     new GamificationModule(),
+    new AutoSkillModule(),
   ];
   private onStats: (stats: GameStats) => void;
 

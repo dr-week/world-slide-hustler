@@ -5,6 +5,7 @@ import { CharacterConfig, getRandomCharacter } from './game/models/CharacterFact
 import { SledConfig, getRandomSled } from './game/models/SledFactory';
 import { TopHUD } from './components/hud/TopHUD';
 import { SpeedometerHUD } from './components/hud/SpeedometerHUD';
+import { SpeedLinesHUD } from './components/hud/SpeedLinesHUD';
 import { GarageModal } from './components/garage/GarageModal';
 
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      <SpeedLinesHUD speedKmh={stats.speedKmh} />
 
       <TopHUD
         stats={stats}
