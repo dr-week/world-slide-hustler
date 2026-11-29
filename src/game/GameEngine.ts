@@ -244,6 +244,8 @@ export class GameEngine {
     if (e.code === 'KeyD' || e.code === 'ArrowRight') this.input.right = true;
     if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') this.input.jump = true;
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.input.boost = true;
+    if (e.code === 'KeyQ' || e.code === 'KeyE') this.input.spin = true;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown') this.input.flip = true;
   };
 
   private handleKeyUp = (e: KeyboardEvent) => {
@@ -251,6 +253,8 @@ export class GameEngine {
     if (e.code === 'KeyD' || e.code === 'ArrowRight') this.input.right = false;
     if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') this.input.jump = false;
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.input.boost = false;
+    if (e.code === 'KeyQ' || e.code === 'KeyE') this.input.spin = false;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown') this.input.flip = false;
   };
 
   public destroy() {

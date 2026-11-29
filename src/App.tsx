@@ -226,7 +226,7 @@ export default function App() {
             opacity: 0.9,
           }}
         >
-          <b>A / D</b> or <b>◀ / ▶</b> Steer &nbsp;•&nbsp; <b>SPACE</b> Jump &nbsp;•&nbsp; <b>SHIFT</b> Nitro Boost
+          <b>A / D</b> Steer &nbsp;•&nbsp; <b>SPACE</b> Jump &nbsp;•&nbsp; <b>Q / E</b> 360° Spin &nbsp;•&nbsp; <b>S</b> Backflip &nbsp;•&nbsp; <b>SHIFT</b> Rockets
         </div>
 
         <div

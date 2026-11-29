@@ -7,6 +7,8 @@ export interface InputState {
   right: boolean;
   jump: boolean;
   boost: boolean;
+  spin?: boolean;
+  flip?: boolean;
 }
 
 export class SledController {
@@ -27,6 +29,8 @@ export class SledController {
   private jumpCooldown = 0;
   private yaw = 0;
   private visualBank = 0;
+  private trickSpin = 0;
+  private trickFlip = 0;
 
   constructor(
     world: RAPIER.World,
@@ -81,15 +85,34 @@ export class SledController {
 
     if (!this.isGrounded) {
       this.airtime += dt;
+      if (input.spin) this.trickSpin += 7.5 * dt;
+      if (input.flip) this.trickFlip += 6.5 * dt;
     } else {
-      if (!wasGrounded && this.airtime > 0.65) {
-        const pts = Math.round(this.airtime * 150);
-        this.score += pts;
-        this.boostEnergy = Math.min(100, this.boostEnergy + 20);
-        this.lastTrickText = `AIRTIME +${pts}!`;
-        this.trickTimer = 1.6;
+      if (!wasGrounded) {
+        let trickPts = 0;
+        let label = '';
+        if (this.trickSpin >= 4.5) {
+          trickPts += 300;
+          label = '360 SPIN! +300';
+        }
+        if (this.trickFlip >= 4.5) {
+          trickPts += 400;
+          label = label ? 'DOUBLE STUNT! +700' : 'BACKFLIP! +400';
+        }
+        if (trickPts === 0 && this.airtime > 0.65) {
+          trickPts = Math.round(this.airtime * 150);
+          label = `AIRTIME +${trickPts}!`;
+        }
+        if (trickPts > 0) {
+          this.score += trickPts;
+          this.boostEnergy = Math.min(100, this.boostEnergy + 25);
+          this.lastTrickText = label;
+          this.trickTimer = 1.6;
+        }
       }
       this.airtime = 0;
+      this.trickSpin *= Math.max(0, 1 - 12 * dt);
+      this.trickFlip *= Math.max(0, 1 - 12 * dt);
     }
 
     if (this.trickTimer > 0) {
@@ -124,9 +147,9 @@ export class SledController {
       this.boostEnergy = Math.min(100, this.boostEnergy + 6 * dt);
     }
 
-    // Sync Three.js mesh with smooth yaw & snowboard carve bank
+    // Sync Three.js mesh with smooth yaw, snowboard carve bank & mid-air tricks
     this.group.position.set(pos.x, pos.y, pos.z);
-    this.group.rotation.set(0, this.yaw, this.visualBank);
+    this.group.rotation.set(this.trickFlip, this.yaw + this.trickSpin, this.visualBank);
 
     // Animate Rocket Exhaust Flames
     const sledGroup = this.group.children[0];
