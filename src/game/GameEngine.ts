@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer, RenderPass, BloomEffect, EffectPass } from 'postprocessing';
+import { EffectComposer, RenderPass, BloomEffect, ChromaticAberrationEffect, VignetteEffect, EffectPass } from 'postprocessing';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { BiomeConfig, getRandomBiome } from './world/Biomes';
 import { ChunkManager } from './world/ChunkManager';
@@ -122,7 +122,14 @@ export class GameEngine {
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.composer.addPass(new EffectPass(this.camera, new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.75 })));
+    this.composer.addPass(
+      new EffectPass(
+        this.camera,
+        new BloomEffect({ intensity: 0.6, luminanceThreshold: 0.72 }),
+        new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0012, 0.0012), radialModulation: true, modulationOffset: 0.25 }),
+        new VignetteEffect({ darkness: 0.42, offset: 0.35 })
+      )
+    );
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
