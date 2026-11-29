@@ -13,6 +13,7 @@ import { WeatherModule } from './modules/WeatherModule';
 import { SoundSynthModule } from './modules/SoundSynthModule';
 import { GamificationModule } from './modules/GamificationModule';
 import { AutoSkillModule } from './modules/AutoSkillModule';
+import { LofiAudioModule } from './modules/LofiAudioModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -52,6 +53,7 @@ export class GameEngine {
     new SoundSynthModule(),
     new GamificationModule(),
     new AutoSkillModule(),
+    new LofiAudioModule(),
   ];
   private onStats: (stats: GameStats) => void;
 
