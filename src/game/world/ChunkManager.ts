@@ -3,8 +3,8 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { createNoise2D } from 'simplex-noise';
 import { BiomeConfig } from './Biomes';
 
-export const CHUNK_SIZE = 64;
-export const CHUNK_SEGMENTS = 24; // 24x24 grid per chunk
+export const CHUNK_SIZE = 96;
+export const CHUNK_SEGMENTS = 16; // 16x16 grid per chunk for ultra-fast streaming
 
 interface ChunkData {
   key: string;

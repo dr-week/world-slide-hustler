@@ -78,6 +78,14 @@ export class SledController {
 
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
 
+    // Continuous Ground-Snap Safety Net (prevents ever falling through terrain)
+    if (pos.y < groundHeightAtPlayer - 1.0) {
+      this.body.setTranslation({ x: pos.x, y: groundHeightAtPlayer + 0.8, z: pos.z }, true);
+      if (vel.y < 0) {
+        this.body.setLinvel({ x: vel.x, y: 0, z: vel.z }, true);
+      }
+    }
+
     // Grounded check
     const heightAboveGround = pos.y - groundHeightAtPlayer;
     const wasGrounded = this.isGrounded;

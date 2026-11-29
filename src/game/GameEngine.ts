@@ -132,7 +132,8 @@ export class GameEngine {
   }
 
   private spawnPlayer() {
-    const startY = this.chunkManager.getHeight(0, 0) + 2.5;
+    this.chunkManager.update(0, 0);
+    const startY = this.chunkManager.getHeight(0, 0) + 2.0;
     const playerGroup = new THREE.Group();
 
     const sledMesh = createSledMesh(this.sledConfig.id);
@@ -149,7 +150,6 @@ export class GameEngine {
       this.sledConfig,
       new THREE.Vector3(0, startY, 0)
     );
-    this.chunkManager.update(0, 0);
   }
 
   public resetRun(biome: BiomeConfig, characterId: CharacterId, sledConfig: SledConfig) {
