@@ -22,6 +22,8 @@ import { AuraModule } from './modules/AuraModule';
 import { NearMissModule } from './modules/NearMissModule';
 import { ZeroDayModule } from './modules/ZeroDayModule';
 import { MissionModule } from './modules/MissionModule';
+import { SkyRingsModule } from './modules/SkyRingsModule';
+import { StormChaserModule } from './modules/StormChaserModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -76,6 +78,8 @@ export class GameEngine {
     new NearMissModule(),
     new ZeroDayModule(),
     this.missionModule,
+    new SkyRingsModule(),
+    new StormChaserModule(),
   ];
   private onStats: (stats: GameStats) => void;
 
