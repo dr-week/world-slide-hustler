@@ -164,12 +164,8 @@ export class GameEngine {
       }
 
       // Race-Car Fixed Chase Camera (locked behind sled heading, looking down-slope)
-      const rot = this.sledController.body.rotation();
-      const quat = new THREE.Quaternion(rot.x, rot.y, rot.z, rot.w);
-      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(quat);
-      forward.y = 0;
-      if (forward.lengthSq() > 0.001) forward.normalize();
-      else forward.set(0, 0, -1);
+      const yaw = this.sledController.group.rotation.y;
+      const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
 
       const targetCamPos = new THREE.Vector3(pPos.x, pPos.y, pPos.z)
         .addScaledVector(forward, -8.5)

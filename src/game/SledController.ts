@@ -25,6 +25,8 @@ export class SledController {
   private startZ = 0;
   private world: RAPIER.World;
   private jumpCooldown = 0;
+  private yaw = 0;
+  private visualBank = 0;
 
   constructor(
     world: RAPIER.World,
@@ -39,15 +41,15 @@ export class SledController {
 
     const bodyDesc = RAPIER.RigidBodyDesc.dynamic()
       .setTranslation(spawnPos.x, spawnPos.y, spawnPos.z)
-      .setLinearDamping(0.08)
-      .setAngularDamping(1.8)
+      .setLinearDamping(0.06)
+      .lockRotations() // Prevents physics flicking/spinning
       .setCcdEnabled(true);
 
     this.body = this.world.createRigidBody(bodyDesc);
 
     const colliderDesc = RAPIER.ColliderDesc.cuboid(0.6, 0.35, 1.15)
-      .setFriction(0.02)
-      .setRestitution(0.15)
+      .setFriction(0.015)
+      .setRestitution(0.05)
       .setDensity(1.5);
 
     this.world.createCollider(colliderDesc, this.body);
@@ -56,21 +58,31 @@ export class SledController {
   public update(dt: number, input: InputState, groundHeightAtPlayer: number) {
     const pos = this.body.translation();
     const vel = this.body.linvel();
-    const rot = this.body.rotation();
 
-    const quat = new THREE.Quaternion(rot.x, rot.y, rot.z, rot.w);
-    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(quat);
-    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(quat);
+    // Smooth snowboard-style carving (clamped to ±42° so you always face downhill)
+    const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+    const maxYaw = 0.72;
+    this.yaw += steerInput * 1.65 * this.sledConfig.turnSpeed * dt;
+    if (steerInput === 0) {
+      // Gently self-center downhill
+      this.yaw *= Math.max(0, 1 - 1.5 * dt);
+    }
+    this.yaw = Math.max(-maxYaw, Math.min(maxYaw, this.yaw));
+
+    const targetBank = steerInput * 0.28;
+    this.visualBank += (targetBank - this.visualBank) * Math.min(1, 10 * dt);
+
+    const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
 
     // Grounded check
     const heightAboveGround = pos.y - groundHeightAtPlayer;
     const wasGrounded = this.isGrounded;
-    this.isGrounded = heightAboveGround < 1.35 && Math.abs(vel.y) < 12;
+    this.isGrounded = heightAboveGround < 1.35 && Math.abs(vel.y) < 14;
 
     if (!this.isGrounded) {
       this.airtime += dt;
     } else {
-      if (!wasGrounded && this.airtime > 0.75) {
+      if (!wasGrounded && this.airtime > 0.65) {
         const pts = Math.round(this.airtime * 150);
         this.score += pts;
         this.boostEnergy = Math.min(100, this.boostEnergy + 20);
@@ -87,21 +99,8 @@ export class SledController {
 
     if (this.jumpCooldown > 0) this.jumpCooldown -= dt;
 
-    // Steering / Carving
-    const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-    if (steerInput !== 0) {
-      const torqueY = steerInput * 18 * this.sledConfig.turnSpeed * dt;
-      this.body.applyTorqueImpulse({ x: 0, y: torqueY, z: 0 }, true);
-
-      // Visual bank/lean
-      if (this.isGrounded) {
-        const sideForce = right.clone().multiplyScalar(-steerInput * 28 * dt);
-        this.body.applyImpulse({ x: sideForce.x, y: 0, z: sideForce.z }, true);
-      }
-    }
-
-    // Forward downhill drive
-    const driveForce = (this.isGrounded ? 26 : 6) * this.sledConfig.speedMultiplier * dt;
+    // Smooth downhill drive
+    const driveForce = (this.isGrounded ? 28 : 8) * this.sledConfig.speedMultiplier * dt;
     this.body.applyImpulse(
       { x: forward.x * driveForce, y: 0, z: forward.z * driveForce },
       true
@@ -125,18 +124,9 @@ export class SledController {
       this.boostEnergy = Math.min(100, this.boostEnergy + 6 * dt);
     }
 
-    // Keep sled upright-ish (self-righting torque so it feels fun & arcade)
-    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quat);
-    const worldUp = new THREE.Vector3(0, 1, 0);
-    const corrAxis = new THREE.Vector3().crossVectors(up, worldUp);
-    this.body.applyTorqueImpulse(
-      { x: corrAxis.x * 16 * dt, y: 0, z: corrAxis.z * 16 * dt },
-      true
-    );
-
-    // Sync Three.js mesh
+    // Sync Three.js mesh with smooth yaw & snowboard carve bank
     this.group.position.set(pos.x, pos.y, pos.z);
-    this.group.quaternion.copy(quat);
+    this.group.rotation.set(0, this.yaw, this.visualBank);
 
     // Stats
     const speedMs = Math.hypot(vel.x, vel.y, vel.z);
