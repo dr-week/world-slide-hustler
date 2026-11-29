@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { createNoise2D } from 'simplex-noise';
 import { BiomeConfig } from './Biomes';
+import { getStylizedTerrainTexture } from './TextureFactory';
 
 export const CHUNK_SIZE = 96;
 export const CHUNK_SEGMENTS = 16; // 16x16 grid per chunk for ultra-fast streaming
@@ -166,6 +167,7 @@ export class ChunkManager {
 
     const mat = new THREE.MeshStandardMaterial({
       vertexColors: true,
+      map: getStylizedTerrainTexture(this.biome.id),
       flatShading: true,
       roughness: 0.85,
       metalness: 0.05,
