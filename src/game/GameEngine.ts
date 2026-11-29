@@ -16,6 +16,7 @@ import { AutoSkillModule } from './modules/AutoSkillModule';
 import { LofiAudioModule } from './modules/LofiAudioModule';
 import { SkyModule } from './modules/SkyModule';
 import { CyberBillboardModule } from './modules/CyberBillboardModule';
+import { AIRivalsModule } from './modules/AIRivalsModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -59,6 +60,7 @@ export class GameEngine {
     new LofiAudioModule(),
     new SkyModule(),
     new CyberBillboardModule(),
+    new AIRivalsModule(),
   ];
   private onStats: (stats: GameStats) => void;
 
