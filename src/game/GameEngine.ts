@@ -163,19 +163,21 @@ export class GameEngine {
         this.sledController.trickTimer = 1.2;
       }
 
-      // Smooth Chase Camera
+      // Race-Car Fixed Chase Camera (locked behind sled heading, looking down-slope)
       const rot = this.sledController.body.rotation();
       const quat = new THREE.Quaternion(rot.x, rot.y, rot.z, rot.w);
-      const backward = new THREE.Vector3(0, 0, 1).applyQuaternion(quat);
-      backward.y = 0;
-      backward.normalize();
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(quat);
+      forward.y = 0;
+      if (forward.lengthSq() > 0.001) forward.normalize();
+      else forward.set(0, 0, -1);
 
       const targetCamPos = new THREE.Vector3(pPos.x, pPos.y, pPos.z)
-        .addScaledVector(backward, 9.5)
-        .add(new THREE.Vector3(0, 4.5, 0));
+        .addScaledVector(forward, -8.5)
+        .add(new THREE.Vector3(0, 3.8, 0));
 
-      this.camera.position.lerp(targetCamPos, 0.12);
-      this.camera.lookAt(pPos.x, pPos.y + 1.2, pPos.z - 6);
+      this.camera.position.lerp(targetCamPos, 0.24);
+      const lookTarget = new THREE.Vector3(pPos.x, pPos.y - 1.2, pPos.z).addScaledVector(forward, 12);
+      this.camera.lookAt(lookTarget);
 
       // Dynamic FOV with speed
       const targetFov = Math.min(88, 62 + this.sledController.speedKmh * 0.18);

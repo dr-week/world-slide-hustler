@@ -49,10 +49,10 @@ export class ChunkManager {
    * - Rolling hills, banked valleys, and jumpable dunes
    */
   public getHeight(wx: number, wz: number): number {
-    const slope = wz * this.biome.slopeSteepness; // wz is negative as you go forward, so height decreases!
-    const largeHills = this.noise2D(wx * 0.008, wz * 0.008) * 14.0;
-    const mediumWaves = this.noise2D(wx * 0.025 + 100, wz * 0.025 + 100) * 4.5;
-    const microBumps = this.noise2D(wx * 0.08 + 200, wz * 0.08 + 200) * 0.6;
+    const slope = wz * (this.biome.slopeSteepness + 0.1); // Always strong downhill along -Z
+    const largeHills = this.noise2D(wx * 0.008, wz * 0.008) * 11.0;
+    const mediumWaves = this.noise2D(wx * 0.025 + 100, wz * 0.025 + 100) * 3.5;
+    const microBumps = this.noise2D(wx * 0.08 + 200, wz * 0.08 + 200) * 0.45;
 
     // Gentle valley walls on far left/right to keep player in the action, while still infinite
     const valley = Math.pow(Math.abs(wx) * 0.006, 2) * 1.5;
