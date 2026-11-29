@@ -1,0 +1,240 @@
+import * as THREE from 'three';
+import RAPIER from '@dimforge/rapier3d-compat';
+import { BiomeConfig } from './world/Biomes';
+import { ChunkManager } from './world/ChunkManager';
+import { CharacterId, createCharacterMesh } from './models/CharacterFactory';
+import { SledConfig, createSledMesh } from './models/SledFactory';
+import { InputState, SledController } from './SledController';
+
+export interface GameStats {
+  speedKmh: number;
+  distance: number;
+  score: number;
+  boostEnergy: number;
+  trickText: string;
+  biomeName: string;
+  biomeEmoji: string;
+  topSpeed: number;
+}
+
+export class GameEngine {
+  private container: HTMLElement;
+  private scene: THREE.Scene;
+  private camera: THREE.PerspectiveCamera;
+  private renderer: THREE.WebGLRenderer;
+  private world!: RAPIER.World;
+  private chunkManager!: ChunkManager;
+  private sledController!: SledController;
+  private sunLight: THREE.DirectionalLight;
+
+  private biome: BiomeConfig;
+  private characterId: CharacterId;
+  private sledConfig: SledConfig;
+
+  private input: InputState = { left: false, right: false, jump: false, boost: false };
+  private animFrameId = 0;
+  private lastTime = 0;
+  private isRunning = false;
+  private topSpeed = 0;
+  private onStats: (stats: GameStats) => void;
+
+  constructor(
+    container: HTMLElement,
+    biome: BiomeConfig,
+    characterId: CharacterId,
+    sledConfig: SledConfig,
+    onStats: (stats: GameStats) => void
+  ) {
+    this.container = container;
+    this.biome = biome;
+    this.characterId = characterId;
+    this.sledConfig = sledConfig;
+    this.onStats = onStats;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(biome.skyColor);
+    this.scene.fog = new THREE.FogExp2(biome.fogColor, 0.0065);
+
+    this.camera = new THREE.PerspectiveCamera(
+      65,
+      container.clientWidth / container.clientHeight,
+      0.5,
+      350
+    );
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setSize(container.clientWidth, container.clientHeight);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(this.renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+    this.scene.add(ambient);
+
+    this.sunLight = new THREE.DirectionalLight(biome.sunColor, 1.35);
+    this.sunLight.castShadow = true;
+    this.sunLight.shadow.mapSize.width = 1024;
+    this.sunLight.shadow.mapSize.height = 1024;
+    this.scene.add(this.sunLight);
+    this.scene.add(this.sunLight.target);
+
+    window.addEventListener('resize', this.handleResize);
+    window.addEventListener('keydown', this.handleKeyDown);
+    window.addEventListener('keyup', this.handleKeyUp);
+  }
+
+  public async init() {
+    await RAPIER.init();
+    this.world = new RAPIER.World({ x: 0, y: -24, z: 0 });
+    this.chunkManager = new ChunkManager(this.scene, this.world, this.biome);
+    this.spawnPlayer();
+    this.isRunning = true;
+    this.lastTime = performance.now();
+    this.loop(this.lastTime);
+  }
+
+  private spawnPlayer() {
+    const startY = this.chunkManager.getHeight(0, 0) + 2.5;
+    const playerGroup = new THREE.Group();
+
+    const sledMesh = createSledMesh(this.sledConfig.id);
+    const charMesh = createCharacterMesh(this.characterId);
+    charMesh.position.set(0, 0.12, 0.15);
+
+    playerGroup.add(sledMesh);
+    playerGroup.add(charMesh);
+    this.scene.add(playerGroup);
+
+    this.sledController = new SledController(
+      this.world,
+      playerGroup,
+      this.sledConfig,
+      new THREE.Vector3(0, startY, 0)
+    );
+    this.chunkManager.update(0, 0);
+  }
+
+  public resetRun(biome: BiomeConfig, characterId: CharacterId, sledConfig: SledConfig) {
+    this.biome = biome;
+    this.characterId = characterId;
+    this.sledConfig = sledConfig;
+    this.topSpeed = 0;
+
+    this.scene.background = new THREE.Color(biome.skyColor);
+    this.scene.fog = new THREE.FogExp2(biome.fogColor, 0.0065);
+    this.sunLight.color.setHex(biome.sunColor);
+
+    if (this.sledController) {
+      this.scene.remove(this.sledController.group);
+      this.world.removeRigidBody(this.sledController.body);
+    }
+
+    this.chunkManager.reset(biome);
+    this.spawnPlayer();
+  }
+
+  public setTouchInput(partial: Partial<InputState>) {
+    Object.assign(this.input, partial);
+  }
+
+  private loop = (now: number) => {
+    if (!this.isRunning) return;
+    this.animFrameId = requestAnimationFrame(this.loop);
+
+    const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+    this.lastTime = now;
+
+    if (this.world && this.sledController) {
+      const pPos = this.sledController.body.translation();
+      const groundH = this.chunkManager.getHeight(pPos.x, pPos.z);
+
+      this.sledController.update(dt, this.input, groundH);
+      this.world.step();
+
+      this.chunkManager.update(pPos.x, pPos.z);
+      const coinsPicked = this.chunkManager.checkCoinPickups(
+        new THREE.Vector3(pPos.x, pPos.y, pPos.z)
+      );
+      if (coinsPicked > 0) {
+        this.sledController.score += coinsPicked * 100;
+        this.sledController.boostEnergy = Math.min(100, this.sledController.boostEnergy + coinsPicked * 25);
+        this.sledController.lastTrickText = `COIN +${coinsPicked * 100}!`;
+        this.sledController.trickTimer = 1.2;
+      }
+
+      // Smooth Chase Camera
+      const rot = this.sledController.body.rotation();
+      const quat = new THREE.Quaternion(rot.x, rot.y, rot.z, rot.w);
+      const backward = new THREE.Vector3(0, 0, 1).applyQuaternion(quat);
+      backward.y = 0;
+      backward.normalize();
+
+      const targetCamPos = new THREE.Vector3(pPos.x, pPos.y, pPos.z)
+        .addScaledVector(backward, 9.5)
+        .add(new THREE.Vector3(0, 4.5, 0));
+
+      this.camera.position.lerp(targetCamPos, 0.12);
+      this.camera.lookAt(pPos.x, pPos.y + 1.2, pPos.z - 6);
+
+      // Dynamic FOV with speed
+      const targetFov = Math.min(88, 62 + this.sledController.speedKmh * 0.18);
+      this.camera.fov += (targetFov - this.camera.fov) * 0.08;
+      this.camera.updateProjectionMatrix();
+
+      // Move sun with player for crisp shadows
+      this.sunLight.position.set(pPos.x + 30, pPos.y + 50, pPos.z + 20);
+      this.sunLight.target.position.set(pPos.x, pPos.y, pPos.z - 10);
+
+      if (this.sledController.speedKmh > this.topSpeed) {
+        this.topSpeed = this.sledController.speedKmh;
+      }
+
+      this.onStats({
+        speedKmh: this.sledController.speedKmh,
+        distance: this.sledController.distance,
+        score: this.sledController.score,
+        boostEnergy: this.sledController.boostEnergy,
+        trickText: this.sledController.lastTrickText,
+        biomeName: this.biome.name,
+        biomeEmoji: this.biome.emoji,
+        topSpeed: this.topSpeed,
+      });
+    }
+
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  private handleResize = () => {
+    if (!this.container) return;
+    this.camera.aspect = this.container.clientWidth / this.container.clientHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+  };
+
+  private handleKeyDown = (e: KeyboardEvent) => {
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft') this.input.left = true;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') this.input.right = true;
+    if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') this.input.jump = true;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.input.boost = true;
+  };
+
+  private handleKeyUp = (e: KeyboardEvent) => {
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft') this.input.left = false;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') this.input.right = false;
+    if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') this.input.jump = false;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.input.boost = false;
+  };
+
+  public destroy() {
+    this.isRunning = false;
+    cancelAnimationFrame(this.animFrameId);
+    window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('keyup', this.handleKeyUp);
+    this.renderer.dispose();
+    if (this.renderer.domElement.parentElement === this.container) {
+      this.container.removeChild(this.renderer.domElement);
+    }
+  }
+}

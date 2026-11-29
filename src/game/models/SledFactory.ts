@@ -1,0 +1,145 @@
+import * as THREE from 'three';
+
+export type SledId = 'wooden' | 'rocket' | 'cyber' | 'dune' | 'viking';
+
+export interface SledConfig {
+  id: SledId;
+  name: string;
+  emoji: string;
+  speedMultiplier: number;
+  turnSpeed: number;
+  jumpForce: number;
+  boostPower: number;
+  accentColor: string;
+}
+
+export const SLEDS: Record<SledId, SledConfig> = {
+  wooden: {
+    id: 'wooden',
+    name: 'Classic Wooden Sled',
+    emoji: '🛷',
+    speedMultiplier: 1.0,
+    turnSpeed: 1.05,
+    jumpForce: 1.0,
+    boostPower: 1.0,
+    accentColor: '#b45309',
+  },
+  rocket: {
+    id: 'rocket',
+    name: 'Rocket Toboggan',
+    emoji: '🚀',
+    speedMultiplier: 1.15,
+    turnSpeed: 0.9,
+    jumpForce: 1.05,
+    boostPower: 1.35,
+    accentColor: '#ef4444',
+  },
+  cyber: {
+    id: 'cyber',
+    name: 'Cyber Hover-Board',
+    emoji: '⚡',
+    speedMultiplier: 1.1,
+    turnSpeed: 1.25,
+    jumpForce: 1.2,
+    boostPower: 1.15,
+    accentColor: '#06b6d4',
+  },
+  dune: {
+    id: 'dune',
+    name: 'Golden Dune Board',
+    emoji: '🏄',
+    speedMultiplier: 1.08,
+    turnSpeed: 1.18,
+    jumpForce: 1.12,
+    boostPower: 1.1,
+    accentColor: '#eab308',
+  },
+  viking: {
+    id: 'viking',
+    name: 'Viking Long-Sled',
+    emoji: '⛵',
+    speedMultiplier: 1.12,
+    turnSpeed: 0.95,
+    jumpForce: 1.0,
+    boostPower: 1.2,
+    accentColor: '#78350f',
+  },
+};
+
+export const SLED_LIST = Object.values(SLEDS);
+
+export function getRandomSled(): SledConfig {
+  return SLED_LIST[Math.floor(Math.random() * SLED_LIST.length)];
+}
+
+function flatMat(color: number, emissive = 0x000000): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color,
+    emissive,
+    flatShading: true,
+    roughness: 0.5,
+    metalness: 0.2,
+  });
+}
+
+export function createSledMesh(id: SledId): THREE.Group {
+  const group = new THREE.Group();
+
+  if (id === 'wooden') {
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 2.2), flatMat(0x92400e));
+    deck.position.y = 0.14;
+    deck.castShadow = true;
+    group.add(deck);
+
+    const runnerL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 2.4), flatMat(0x94a3b8));
+    runnerL.position.set(-0.45, 0.05, 0);
+    group.add(runnerL);
+    const runnerR = runnerL.clone();
+    runnerR.position.x = 0.45;
+    group.add(runnerR);
+  } else if (id === 'rocket') {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.2, 2.4), flatMat(0xdc2626));
+    body.position.y = 0.15;
+    body.castShadow = true;
+    group.add(body);
+
+    const thrusterL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.7, 6), flatMat(0x475569));
+    thrusterL.rotation.x = Math.PI / 2;
+    thrusterL.position.set(-0.35, 0.25, 1.15);
+    group.add(thrusterL);
+
+    const thrusterR = thrusterL.clone();
+    thrusterR.position.x = 0.35;
+    group.add(thrusterR);
+  } else if (id === 'cyber') {
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 2.3), flatMat(0x0f172a));
+    board.position.y = 0.16;
+    board.castShadow = true;
+    group.add(board);
+
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.05, 2.35), flatMat(0x06b6d4, 0x0891b2));
+    glow.position.y = 0.12;
+    group.add(glow);
+  } else if (id === 'dune') {
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.1, 2.35), flatMat(0xfacc15));
+    board.position.y = 0.12;
+    board.castShadow = true;
+    group.add(board);
+
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 2.36), flatMat(0x9a3412));
+    stripe.position.y = 0.13;
+    group.add(stripe);
+  } else if (id === 'viking') {
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 2.5), flatMat(0x78350f));
+    hull.position.y = 0.14;
+    hull.castShadow = true;
+    group.add(hull);
+
+    const prow = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.7, 5), flatMat(0x92400e));
+    prow.position.set(0, 0.45, -1.25);
+    prow.rotation.x = -0.35;
+    group.add(prow);
+  }
+
+  return group;
+}
