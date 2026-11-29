@@ -18,6 +18,7 @@ import { SkyModule } from './modules/SkyModule';
 import { CyberBillboardModule } from './modules/CyberBillboardModule';
 import { AIRivalsModule } from './modules/AIRivalsModule';
 import { WaterModule } from './modules/WaterModule';
+import { AuraModule } from './modules/AuraModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -63,6 +64,7 @@ export class GameEngine {
     new CyberBillboardModule(),
     new AIRivalsModule(),
     new WaterModule(),
+    new AuraModule(),
   ];
   private onStats: (stats: GameStats) => void;
 
