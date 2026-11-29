@@ -17,6 +17,7 @@ import { LofiAudioModule } from './modules/LofiAudioModule';
 import { SkyModule } from './modules/SkyModule';
 import { CyberBillboardModule } from './modules/CyberBillboardModule';
 import { AIRivalsModule } from './modules/AIRivalsModule';
+import { WaterModule } from './modules/WaterModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -61,6 +62,7 @@ export class GameEngine {
     new SkyModule(),
     new CyberBillboardModule(),
     new AIRivalsModule(),
+    new WaterModule(),
   ];
   private onStats: (stats: GameStats) => void;
 

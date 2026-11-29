@@ -8,6 +8,7 @@ import { SpeedometerHUD } from './components/hud/SpeedometerHUD';
 import { SpeedLinesHUD } from './components/hud/SpeedLinesHUD';
 import { ColorGradeHUD } from './components/hud/ColorGradeHUD';
 import { SmartHintHUD } from './components/hud/SmartHintHUD';
+import { WorldMapHUD } from './components/hud/WorldMapHUD';
 import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
 import { GarageModal } from './components/garage/GarageModal';
 
@@ -55,6 +56,7 @@ export default function App() {
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <ColorGradeHUD biomeName={stats.biomeName} />
       <SpeedLinesHUD speedKmh={stats.speedKmh} />
+      <WorldMapHUD biomeName={stats.biomeName} biomeEmoji={stats.biomeEmoji} distance={stats.distance} />
       <SmartHintHUD trickText={stats.trickText} />
 
       <TopHUD
