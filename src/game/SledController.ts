@@ -140,32 +140,46 @@ export class SledController {
       }
     }
 
-    // Animate Character Limbs (Arms, Legs, Torso)
+    // Character Spring-Damper Physics (reacts to landing impacts, bumps, & G-forces)
     const charGroup = this.group.children[1];
     const limbs = charGroup?.userData?.limbs;
-    if (limbs) {
+    if (charGroup && limbs) {
       const { armL, armR, legL, legR, torso } = limbs;
+
+      // Landing impact compression
+      if (this.isGrounded && !wasGrounded) {
+        charGroup.userData.springVelY = -Math.min(8, Math.abs(vel.y) * 0.35);
+      }
+      const springY = charGroup.userData.springY ?? 0;
+      let springVelY = charGroup.userData.springVelY ?? 0;
+      springVelY += (-springY * 140 - springVelY * 14) * dt;
+      const nextSpringY = THREE.MathUtils.clamp(springY + springVelY * dt, -0.25, 0.2);
+      charGroup.userData.springY = nextSpringY;
+      charGroup.userData.springVelY = springVelY;
+      charGroup.position.y = 0.12 + nextSpringY;
+
+      // Inertia & G-force lean
+      const gLeanZ = THREE.MathUtils.clamp(-lateralSpeed * 0.025, -0.35, 0.35);
+      charGroup.rotation.z = THREE.MathUtils.lerp(charGroup.rotation.z, gLeanZ, 10 * dt);
+
       if (!this.isGrounded) {
-        // Jump / Airtime pose: arms up, legs tucked
-        armL.rotation.z = THREE.MathUtils.lerp(armL.rotation.z, -1.3, 10 * dt);
-        armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 1.3, 10 * dt);
+        armL.rotation.z = THREE.MathUtils.lerp(armL.rotation.z, -1.35, 10 * dt);
+        armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 1.35, 10 * dt);
         legL.rotation.x = THREE.MathUtils.lerp(legL.rotation.x, 0.45, 10 * dt);
         legR.rotation.x = THREE.MathUtils.lerp(legR.rotation.x, 0.45, 10 * dt);
         torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.05, 10 * dt);
       } else if (input.boost) {
-        // Nitro Boost aerodynamic tuck
         armL.rotation.z = THREE.MathUtils.lerp(armL.rotation.z, -0.2, 12 * dt);
         armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 0.2, 12 * dt);
         legL.rotation.x = THREE.MathUtils.lerp(legL.rotation.x, 0, 12 * dt);
         legR.rotation.x = THREE.MathUtils.lerp(legR.rotation.x, 0, 12 * dt);
-        torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.45, 12 * dt);
+        torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.45 + nextSpringY * 0.8, 12 * dt);
       } else {
-        // Carving / Drifting balance pose
-        armL.rotation.z = THREE.MathUtils.lerp(armL.rotation.z, -0.35 - steerInput * 0.45, 10 * dt);
-        armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 0.35 - steerInput * 0.45, 10 * dt);
+        armL.rotation.z = THREE.MathUtils.lerp(armL.rotation.z, -0.35 - steerInput * 0.45 + nextSpringY * 1.2, 10 * dt);
+        armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 0.35 - steerInput * 0.45 - nextSpringY * 1.2, 10 * dt);
         legL.rotation.x = THREE.MathUtils.lerp(legL.rotation.x, steerInput * 0.15, 10 * dt);
         legR.rotation.x = THREE.MathUtils.lerp(legR.rotation.x, -steerInput * 0.15, 10 * dt);
-        torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.18, 10 * dt);
+        torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.18 + nextSpringY * 0.9, 10 * dt);
       }
     }
 
