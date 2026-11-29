@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer, RenderPass, BloomEffect, ChromaticAberrationEffect, VignetteEffect, EffectPass } from 'postprocessing';
+import { EffectComposer, RenderPass, BloomEffect, ChromaticAberrationEffect, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect, EffectPass } from 'postprocessing';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { BiomeConfig, getRandomBiome } from './world/Biomes';
 import { ChunkManager } from './world/ChunkManager';
@@ -127,7 +127,9 @@ export class GameEngine {
         this.camera,
         new BloomEffect({ intensity: 0.6, luminanceThreshold: 0.72 }),
         new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0012, 0.0012), radialModulation: true, modulationOffset: 0.25 }),
-        new VignetteEffect({ darkness: 0.42, offset: 0.35 })
+        new VignetteEffect({ darkness: 0.42, offset: 0.35 }),
+        new HueSaturationEffect({ saturation: 0.18 }),
+        new BrightnessContrastEffect({ brightness: 0.02, contrast: 0.12 })
       )
     );
 
