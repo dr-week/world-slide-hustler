@@ -10,6 +10,7 @@ import { ParticleTrailModule } from './modules/ParticleTrailModule';
 import { CheatCodeModule } from './modules/CheatCodeModule';
 import { WeatherModule } from './modules/WeatherModule';
 import { SoundSynthModule } from './modules/SoundSynthModule';
+import { GamificationModule } from './modules/GamificationModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -47,6 +48,7 @@ export class GameEngine {
     new CheatCodeModule(),
     new WeatherModule(),
     new SoundSynthModule(),
+    new GamificationModule(),
   ];
   private onStats: (stats: GameStats) => void;
 
