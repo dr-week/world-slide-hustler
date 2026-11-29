@@ -6,6 +6,7 @@ import { SledConfig, getRandomSled } from './game/models/SledFactory';
 import { TopHUD } from './components/hud/TopHUD';
 import { SpeedometerHUD } from './components/hud/SpeedometerHUD';
 import { SpeedLinesHUD } from './components/hud/SpeedLinesHUD';
+import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
 import { GarageModal } from './components/garage/GarageModal';
 
 export default function App() {
@@ -68,6 +69,7 @@ export default function App() {
       )}
 
       <SpeedometerHUD speedKmh={stats.speedKmh} boostEnergy={stats.boostEnergy} />
+      <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
 
       {showGarage && (
         <GarageModal biome={biome} character={character} sled={sled} onSelect={applySelection} />
