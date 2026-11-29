@@ -8,6 +8,8 @@ import { InputState, SledController } from './SledController';
 import { GameModule } from './modules/GameModule';
 import { ParticleTrailModule } from './modules/ParticleTrailModule';
 import { CheatCodeModule } from './modules/CheatCodeModule';
+import { WeatherModule } from './modules/WeatherModule';
+import { SoundSynthModule } from './modules/SoundSynthModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -40,7 +42,12 @@ export class GameEngine {
   private isRunning = false;
   private topSpeed = 0;
   private nextBiomeDistance = 300;
-  private modules: GameModule[] = [new ParticleTrailModule(), new CheatCodeModule()];
+  private modules: GameModule[] = [
+    new ParticleTrailModule(),
+    new CheatCodeModule(),
+    new WeatherModule(),
+    new SoundSynthModule(),
+  ];
   private onStats: (stats: GameStats) => void;
 
   constructor(
