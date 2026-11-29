@@ -5,6 +5,9 @@ import { ChunkManager } from './world/ChunkManager';
 import { CharacterId, createCharacterMesh } from './models/CharacterFactory';
 import { SledConfig, createSledMesh } from './models/SledFactory';
 import { InputState, SledController } from './SledController';
+import { GameModule } from './modules/GameModule';
+import { ParticleTrailModule } from './modules/ParticleTrailModule';
+import { CheatCodeModule } from './modules/CheatCodeModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -37,6 +40,7 @@ export class GameEngine {
   private isRunning = false;
   private topSpeed = 0;
   private nextBiomeDistance = 300;
+  private modules: GameModule[] = [new ParticleTrailModule(), new CheatCodeModule()];
   private onStats: (stats: GameStats) => void;
 
   constructor(
@@ -90,6 +94,13 @@ export class GameEngine {
     this.world = new RAPIER.World({ x: 0, y: -24, z: 0 });
     this.chunkManager = new ChunkManager(this.scene, this.world, this.biome);
     this.spawnPlayer();
+    const ctx = {
+      scene: this.scene,
+      world: this.world,
+      sled: this.sledController,
+      biome: this.biome,
+    };
+    for (const mod of this.modules) mod.init(ctx);
     this.isRunning = true;
     this.lastTime = performance.now();
     this.loop(this.lastTime);
@@ -153,6 +164,14 @@ export class GameEngine {
 
       this.sledController.update(dt, this.input, groundH);
       this.world.step();
+
+      const ctx = {
+        scene: this.scene,
+        world: this.world,
+        sled: this.sledController,
+        biome: this.biome,
+      };
+      for (const mod of this.modules) mod.update(dt, ctx);
 
       this.chunkManager.update(pPos.x, pPos.z);
       const coinsPicked = this.chunkManager.checkCoinPickups(
@@ -260,6 +279,7 @@ export class GameEngine {
   public destroy() {
     this.isRunning = false;
     cancelAnimationFrame(this.animFrameId);
+    for (const mod of this.modules) mod.dispose();
     window.removeEventListener('resize', this.handleResize);
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
