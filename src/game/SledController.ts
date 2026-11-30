@@ -79,6 +79,15 @@ export class SledController {
       this.body.applyImpulse({ x: -steerInput * 34 * this.sledConfig.turnSpeed * dt, y: 0, z: 0 }, true);
     }
 
+    // Elastic dead-zone Flow Line return: 100% free within ±12m, gentle elastic return beyond 12m
+    const lineX = Math.sin(pos.z * 0.035) * 14;
+    const dist = pos.x - lineX;
+    if (Math.abs(dist) > 12 && steerInput === 0) {
+      const excess = dist - Math.sign(dist) * 12;
+      const elasticPull = THREE.MathUtils.clamp(-excess * 0.45, -6, 6);
+      this.body.applyImpulse({ x: elasticPull * dt, y: 0, z: 0 }, true);
+    }
+
     // Continuous Ground-Snap Safety Net (prevents ever falling through terrain)
     if (pos.y < groundHeightAtPlayer - 1.0) {
       this.body.setTranslation({ x: pos.x, y: groundHeightAtPlayer + 0.8, z: pos.z }, true);
