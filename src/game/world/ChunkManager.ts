@@ -52,14 +52,15 @@ export class ChunkManager {
    */
   public getHeight(wx: number, wz: number): number {
     const slope = wz * (this.biome.slopeSteepness + 0.1); // Always strong downhill along -Z
-    const largeHills = this.noise2D(wx * 0.008, wz * 0.008) * 11.0;
-    const mediumWaves = this.noise2D(wx * 0.025 + 100, wz * 0.025 + 100) * 3.5;
-    const microBumps = this.noise2D(wx * 0.08 + 200, wz * 0.08 + 200) * 0.45;
+    const largeHills = this.noise2D(wx * 0.008, wz * 0.008) * 9.0;
+    const mediumWaves = this.noise2D(wx * 0.025 + 100, wz * 0.025 + 100) * 3.0;
 
-    // Gentle valley walls on far left/right to keep player in the action, while still infinite
-    const valley = Math.pow(Math.abs(wx) * 0.006, 2) * 1.5;
+    // U-shaped half-pipe valley centered on the Flow Line: naturally slides player back to the line!
+    const lineX = Math.sin(wz * 0.035) * 14;
+    const distFromLine = wx - lineX;
+    const halfPipe = Math.pow(distFromLine * 0.045, 2) * 6.5;
 
-    return slope + largeHills + mediumWaves + microBumps + valley;
+    return slope + largeHills + mediumWaves + halfPipe;
   }
 
   public update(playerX: number, playerZ: number) {
