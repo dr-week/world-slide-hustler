@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "find:modules": "bash scripts/find-modules.sh"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.14.0",
