@@ -74,10 +74,10 @@ export class SledController {
     const targetBank = steerInput * 0.32;
     this.visualBank += (targetBank - this.visualBank) * Math.min(1, 10 * dt);
 
-    // 50% gentle magnetic attraction toward the glowing Flow Line when not steering
+    // Subtle gentle drift toward the glowing Flow Line when not steering
     const lineX = Math.sin(pos.z * 0.035) * 14;
     if (steerInput === 0 && this.isGrounded) {
-      const pull = THREE.MathUtils.clamp((lineX - pos.x) * 1.4, -8, 8);
+      const pull = THREE.MathUtils.clamp((lineX - pos.x) * 0.35, -2.5, 2.5);
       this.body.applyImpulse({ x: pull * dt, y: 0, z: 0 }, true);
     }
 
@@ -147,9 +147,9 @@ export class SledController {
       true
     );
 
-    // Jump
+    // Jump (-30% height for crisp control)
     if (input.jump && this.isGrounded && this.jumpCooldown <= 0) {
-      this.body.applyImpulse({ x: 0, y: 15 * this.sledConfig.jumpForce, z: 0 }, true);
+      this.body.applyImpulse({ x: 0, y: 10.5 * this.sledConfig.jumpForce, z: 0 }, true);
       this.jumpCooldown = 0.45;
     }
 

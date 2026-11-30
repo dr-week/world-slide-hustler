@@ -58,7 +58,7 @@ export class ChunkManager {
     // Wide, gentle valley centered on the Flow Line
     const lineX = Math.sin(wz * 0.035) * 14;
     const distFromLine = wx - lineX;
-    const halfPipe = Math.pow(distFromLine * 0.025, 2) * 2.2;
+    const halfPipe = Math.pow(distFromLine * 0.025, 2) * 2.65;
 
     return slope + largeHills + mediumWaves + halfPipe;
   }
