@@ -11,6 +11,7 @@ import { SmartHintHUD } from './components/hud/SmartHintHUD';
 import { WorldMapHUD } from './components/hud/WorldMapHUD';
 import { MissionHUD } from './components/hud/MissionHUD';
 import { CockpitHUD } from './components/hud/CockpitHUD';
+import { CinematicHUD } from './components/hud/CinematicHUD';
 import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
 import { GarageModal } from './components/garage/GarageModal';
 import { ShopModal } from './components/garage/ShopModal';
@@ -59,6 +60,7 @@ export default function App() {
     <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <ColorGradeHUD biomeName={stats.biomeName} />
+      <CinematicHUD speedKmh={stats.speedKmh} />
       <CockpitHUD active={!!stats.firstPerson} speedKmh={stats.speedKmh} />
       <SpeedLinesHUD speedKmh={stats.speedKmh} />
       <WorldMapHUD biomeName={stats.biomeName} biomeEmoji={stats.biomeEmoji} distance={stats.distance} />
