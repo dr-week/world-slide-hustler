@@ -3,36 +3,31 @@ import { GameModule, ModuleContext } from './GameModule';
 
 export class AuraModule implements GameModule {
   public name = 'Aura';
-  private aura!: THREE.Mesh;
+  private wasActive = false;
 
-  public init(ctx: ModuleContext) {
-    const geo = new THREE.CylinderGeometry(1.1, 0.7, 2.4, 8, 1, true);
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
-      transparent: true,
-      opacity: 0.35,
-      side: THREE.DoubleSide,
-    });
-    this.aura = new THREE.Mesh(geo, mat);
-    this.aura.visible = false;
-    ctx.scene.add(this.aura);
-  }
+  public init(_ctx: ModuleContext) {}
 
   public update(_dt: number, ctx: ModuleContext) {
     const active = ctx.sled.speedKmh > 110;
-    this.aura.visible = active;
-    if (!active) return;
+    if (!active && !this.wasActive) return;
 
-    const p = ctx.sled.group.position;
-    const t = performance.now() * 0.01;
-    this.aura.position.set(p.x, p.y + 1.2, p.z);
-    this.aura.rotation.y = t;
-    const s = 0.95 + Math.sin(t * 2) * 0.15;
-    this.aura.scale.set(s, 1 + Math.cos(t * 2) * 0.1, s);
+    const t = performance.now() * 0.004;
+    const breath = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t));
+
+    ctx.sled.group.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const mat = obj.material;
+      if (!(mat instanceof THREE.MeshStandardMaterial)) return;
+      if (active) {
+        mat.emissive.setHex(0xfacc15);
+        mat.emissiveIntensity = breath;
+      } else {
+        mat.emissiveIntensity = 0;
+      }
+    });
+
+    this.wasActive = active;
   }
 
-  public dispose() {
-    this.aura?.geometry.dispose();
-    (this.aura?.material as THREE.Material)?.dispose();
-  }
+  public dispose() {}
 }
