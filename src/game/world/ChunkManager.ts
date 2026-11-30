@@ -78,7 +78,8 @@ export class ChunkManager {
         activeKeys.add(key);
 
         if (!this.chunks.has(key)) {
-          this.createChunk(cx, cz, key);
+          const segs = Math.abs(dz) <= 1 ? 20 : 8;
+          this.createChunk(cx, cz, key, segs);
         }
       }
     }
@@ -124,11 +125,11 @@ export class ChunkManager {
     return launched;
   }
 
-  private createChunk(cx: number, cz: number, key: string) {
+  private createChunk(cx: number, cz: number, key: string, segs = CHUNK_SEGMENTS) {
     const worldX = cx * CHUNK_SIZE;
     const worldZ = cz * CHUNK_SIZE;
 
-    const geo = new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE, CHUNK_SEGMENTS, CHUNK_SEGMENTS);
+    const geo = new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE, segs, segs);
     geo.rotateX(-Math.PI / 2);
 
     const posAttr = geo.attributes.position;
@@ -137,7 +138,7 @@ export class ChunkManager {
     const cSecondary = new THREE.Color(this.biome.groundColorSecondary);
     const cAccent = new THREE.Color(this.biome.groundColorAccent);
 
-    const n = CHUNK_SEGMENTS;
+    const n = segs;
     const heights = new Float32Array((n + 1) * (n + 1));
 
     for (let row = 0; row <= n; row++) {
