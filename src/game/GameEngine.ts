@@ -320,11 +320,7 @@ export class GameEngine {
           .addScaledVector(forward, -8.5 + speedRatio * 1.2)
           .add(new THREE.Vector3(0, camY, 0));
 
-        this.camera.position.lerp(targetCamPos, 0.24);
-        if (this.sledController.speedKmh > 120 || this.input.boost) {
-          this.camera.position.x += (Math.random() - 0.5) * 0.08;
-          this.camera.position.y += (Math.random() - 0.5) * 0.08;
-        }
+        this.camera.position.lerp(targetCamPos, 0.14);
         const lookTarget = new THREE.Vector3(pPos.x, pPos.y - 1.2, pPos.z).addScaledVector(forward, 12);
         this.camera.lookAt(lookTarget);
       }
