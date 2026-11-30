@@ -315,13 +315,13 @@ export class GameEngine {
         this.camera.position.lerp(fpPos, 0.45);
         this.camera.lookAt(new THREE.Vector3(pPos.x, pPos.y + 0.5, pPos.z).addScaledVector(forward, 16));
       } else {
-        const camY = 3.8 - speedRatio * 1.4;
+        const camY = 8.5 - speedRatio * 1.2;
         const targetCamPos = new THREE.Vector3(pPos.x, pPos.y, pPos.z)
-          .addScaledVector(forward, -8.5 + speedRatio * 1.2)
+          .addScaledVector(forward, -10.5)
           .add(new THREE.Vector3(0, camY, 0));
 
         this.camera.position.lerp(targetCamPos, 0.14);
-        const lookTarget = new THREE.Vector3(pPos.x, pPos.y - 1.2, pPos.z).addScaledVector(forward, 12);
+        const lookTarget = new THREE.Vector3(pPos.x, pPos.y - 3.5, pPos.z).addScaledVector(forward, 14);
         this.camera.lookAt(lookTarget);
       }
 
