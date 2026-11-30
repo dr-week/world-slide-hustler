@@ -152,9 +152,9 @@ export class SledController {
       true
     );
 
-    // Jump (-30% height for crisp control)
+    // Jump (-30% height)
     if (input.jump && this.isGrounded && this.jumpCooldown <= 0) {
-      this.body.applyImpulse({ x: 0, y: 10.5 * this.sledConfig.jumpForce, z: 0 }, true);
+      this.body.applyImpulse({ x: 0, y: 7.35 * this.sledConfig.jumpForce, z: 0 }, true);
       this.jumpCooldown = 0.45;
     }
 
