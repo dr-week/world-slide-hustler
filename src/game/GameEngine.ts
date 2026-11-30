@@ -136,11 +136,8 @@ export class GameEngine {
     this.composer.addPass(
       new EffectPass(
         this.camera,
-        new BloomEffect({ intensity: 0.6, luminanceThreshold: 0.72 }),
-        new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0012, 0.0012), radialModulation: true, modulationOffset: 0.25 }),
-        new VignetteEffect({ darkness: 0.42, offset: 0.35 }),
-        new HueSaturationEffect({ saturation: 0.18 }),
-        new BrightnessContrastEffect({ brightness: 0.02, contrast: 0.12 })
+        new BloomEffect({ intensity: 0.25, luminanceThreshold: 0.88 }),
+        new VignetteEffect({ darkness: 0.22, offset: 0.4 })
       )
     );
 

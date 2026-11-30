@@ -45,7 +45,6 @@ export default function App() {
     <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <ColorGradeHUD biomeName={stats.biomeName} />
-      <CinematicHUD speedKmh={stats.speedKmh} />
       <CockpitHUD active={!!stats.firstPerson} speedKmh={stats.speedKmh} />
       <SpeedLinesHUD speedKmh={stats.speedKmh} />
 
