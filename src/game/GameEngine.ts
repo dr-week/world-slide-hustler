@@ -67,7 +67,7 @@ export class GameEngine {
   private lastTime = 0;
   private isRunning = false;
   private topSpeed = 0;
-  private nextBiomeDistance = 400;
+  private levelTimer = 45;
   private skyDropTimer = 0;
   private firstPerson = false;
   private missionModule = new MissionModule();
@@ -205,7 +205,7 @@ export class GameEngine {
     this.characterId = characterId;
     this.sledConfig = sledConfig;
     this.topSpeed = 0;
-    this.nextBiomeDistance = 300;
+    this.levelTimer = 45;
 
     this.scene.background = new THREE.Color(biome.skyColor);
     this.scene.fog = new THREE.FogExp2(biome.fogColor, 0.0065);
@@ -276,11 +276,14 @@ export class GameEngine {
         this.sledController.body.setLinvel({ x: 0, y: 0, z: -25 }, true);
       }
 
-      // Level Complete -> 3.5s Sky-Drop through clouds while loading next random world
+      // Level Complete (45s) -> 8s Paragliding / Superman Sky-Drop through clouds
       if (this.skyDropTimer > 0) {
         this.skyDropTimer -= dt;
-        this.sledController.body.setLinvel({ x: 0, y: -18, z: -30 }, true);
+        this.sledController.body.setLinvel({ x: 0, y: -10, z: -26 }, true);
+        const charGroup = this.sledController.group.children[1];
+        if (charGroup) charGroup.rotation.x = THREE.MathUtils.lerp(charGroup.rotation.x, -1.1, 6 * dt);
         if (this.skyDropTimer <= 0) {
+          if (charGroup) charGroup.rotation.x = 0;
           let next = getRandomBiome();
           if (next.id === this.biome.id) next = getRandomBiome();
           const biomeSledMap: Record<BiomeId, SledId> = {
@@ -296,13 +299,16 @@ export class GameEngine {
           const morphedSled = SLEDS[biomeSledMap[next.id]];
           this.resetRun(next, this.characterId, morphedSled);
           this.sledController.lastTrickText = `${next.name.toUpperCase()} • ${morphedSled.emoji} ${morphedSled.name.toUpperCase()}!`;
-          this.sledController.trickTimer = 2.2;
+          this.sledController.trickTimer = 2.4;
         }
-      } else if (this.sledController.distance >= this.nextBiomeDistance) {
-        this.skyDropTimer = 3.5;
-        this.sledController.body.applyImpulse({ x: 0, y: 35, z: -20 }, true);
-        this.sledController.lastTrickText = 'LEVEL COMPLETE! SKY DROP!';
-        this.sledController.trickTimer = 3.2;
+      } else {
+        this.levelTimer -= dt;
+        if (this.levelTimer <= 0) {
+          this.skyDropTimer = 8.0;
+          this.sledController.body.applyImpulse({ x: 0, y: 32, z: -18 }, true);
+          this.sledController.lastTrickText = 'PARAGLIDE SKY-DROP!';
+          this.sledController.trickTimer = 3.5;
+        }
       }
 
       // Race-Car Fixed Chase Camera OR First-Person Cockpit Camera (C key)
