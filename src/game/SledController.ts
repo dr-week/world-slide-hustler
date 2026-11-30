@@ -166,9 +166,10 @@ export class SledController {
       this.boostEnergy = Math.min(100, this.boostEnergy + 6 * dt);
     }
 
-    // Sync Three.js mesh with smooth yaw, snowboard carve bank & mid-air tricks
+    // Sync Three.js mesh with smooth yaw, slope pitch, carve bank & mid-air tricks
+    const slopePitch = this.isGrounded ? -0.22 : 0;
     this.group.position.set(pos.x, pos.y, pos.z);
-    this.group.rotation.set(this.trickFlip, this.yaw + this.trickSpin, this.visualBank + this.trickRoll);
+    this.group.rotation.set(slopePitch + this.trickFlip, this.yaw + this.trickSpin, this.visualBank + this.trickRoll);
 
     // Animate Rocket Exhaust Flames
     const sledGroup = this.group.children[0];
