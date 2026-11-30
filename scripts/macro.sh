@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+# Master Macro Orchestrator: Discovery -> QA -> Build
 set -e
-bash scripts/find-modules.sh
-bash scripts/check-loc.sh
+bash scripts/discovery/find-modules.sh
+bash scripts/qa/check-loc.sh
 npm run build
-echo "✨ Macro pipeline complete!"
+echo "✨ All departments complete!"
