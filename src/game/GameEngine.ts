@@ -81,7 +81,6 @@ export class GameEngine {
     new LofiAudioModule(),
     new SkyModule(),
     new CyberBillboardModule(),
-    new AIRivalsModule(),
     new WaterModule(),
     new AuraModule(),
     new NearMissModule(),
