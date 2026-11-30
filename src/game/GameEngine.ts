@@ -31,6 +31,7 @@ import { StarfieldModule } from './modules/StarfieldModule';
 import { SkidmarksModule } from './modules/SkidmarksModule';
 import { SparksModule } from './modules/SparksModule';
 import { SonicEventsModule } from './modules/SonicEventsModule';
+import { CopsChaseModule } from './modules/CopsChaseModule';
 
 export interface GameStats {
   speedKmh: number;
