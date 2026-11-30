@@ -68,9 +68,9 @@ export class ChunkManager {
 
     const activeKeys = new Set<string>();
 
-    // Stream a 3x6 grid biased far ahead (-Z direction)
+    // Stream chunks only in the forward downhill direction (-Z)
     for (let dx = -1; dx <= 1; dx++) {
-      for (let dz = -4; dz <= 1; dz++) {
+      for (let dz = -4; dz <= 0; dz++) {
         const cx = currentCX + dx;
         const cz = currentCZ + dz;
         const key = `${cx},${cz}`;

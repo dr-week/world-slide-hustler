@@ -65,18 +65,21 @@ export class SledController {
     const pos = this.body.translation();
     const vel = this.body.linvel();
 
-    // Smooth snowboard-style carving (clamped to ±42° so you always face downhill)
+    // Snowboarding Lateral Shift (always facing downhill, no 360 turn-around)
     const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-    const maxYaw = 0.72;
-    this.yaw += steerInput * 1.65 * this.sledConfig.turnSpeed * dt;
-    if (steerInput === 0) {
-      // Gently self-center downhill
-      this.yaw *= Math.max(0, 1 - 1.5 * dt);
-    }
-    this.yaw = Math.max(-maxYaw, Math.min(maxYaw, this.yaw));
+    const maxYaw = 0.28;
+    const targetYaw = steerInput * maxYaw;
+    this.yaw += (targetYaw - this.yaw) * Math.min(1, 8 * dt);
 
-    const targetBank = steerInput * 0.28;
+    const targetBank = steerInput * 0.32;
     this.visualBank += (targetBank - this.visualBank) * Math.min(1, 10 * dt);
+
+    // 50% gentle magnetic attraction toward the glowing Flow Line when not steering
+    const lineX = Math.sin(pos.z * 0.035) * 14;
+    if (steerInput === 0 && this.isGrounded) {
+      const pull = THREE.MathUtils.clamp((lineX - pos.x) * 1.4, -8, 8);
+      this.body.applyImpulse({ x: pull * dt, y: 0, z: 0 }, true);
+    }
 
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
 
@@ -95,10 +98,6 @@ export class SledController {
 
     if (!this.isGrounded) {
       this.airtime += dt;
-      if (input.spin || input.left || input.right) {
-        const dir = input.right ? -1 : 1;
-        this.trickSpin += 7.5 * dir * dt;
-      }
       if (input.flip) this.trickFlip += 6.5 * dt;
       if (input.roll) this.trickRoll += 8.0 * dt;
     } else {
