@@ -172,6 +172,7 @@ export class GameEngine {
       world: this.world,
       sled: this.sledController,
       biome: this.biome,
+      getGroundHeight: (x: number, z: number) => this.chunkManager.getHeight(x, z),
     };
     for (const mod of this.modules) mod.init(ctx);
     this.isRunning = true;
@@ -243,6 +244,7 @@ export class GameEngine {
         world: this.world,
         sled: this.sledController,
         biome: this.biome,
+        getGroundHeight: (x: number, z: number) => this.chunkManager.getHeight(x, z),
       };
       for (const mod of this.modules) mod.update(dt, ctx);
 

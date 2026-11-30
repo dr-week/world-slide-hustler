@@ -8,6 +8,7 @@ export interface ModuleContext {
   world: RAPIER.World;
   sled: SledController;
   biome: BiomeConfig;
+  getGroundHeight?: (x: number, z: number) => number;
 }
 
 export interface GameModule {

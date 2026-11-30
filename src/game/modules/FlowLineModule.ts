@@ -26,7 +26,7 @@ export class FlowLineModule implements GameModule {
     for (let i = 0; i < this.dots.length; i++) {
       const z = p.z - 8 - i * 8;
       const x = Math.sin(z * 0.035) * 14;
-      const y = p.y - (i * 8) * ctx.biome.slopeSteepness * 0.85;
+      const y = (ctx.getGroundHeight ? ctx.getGroundHeight(x, z) : p.y) + 0.12;
       this.dots[i].position.set(x, y, z);
     }
 
