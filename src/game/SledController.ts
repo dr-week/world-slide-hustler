@@ -65,23 +65,19 @@ export class SledController {
     const pos = this.body.translation();
     const vel = this.body.linvel();
 
-    // Snowboarding Lateral Shift (always facing downhill, no 360 turn-around)
+    // Free Snowboarding Carving Left & Right (no line restriction)
     const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-    const maxYaw = 0.28;
+    const maxYaw = 0.55;
     const targetYaw = steerInput * maxYaw;
-    this.yaw += (targetYaw - this.yaw) * Math.min(1, 8 * dt);
+    this.yaw += (targetYaw - this.yaw) * Math.min(1, 9 * dt);
 
-    const targetBank = steerInput * 0.32;
+    const targetBank = steerInput * 0.35;
     this.visualBank += (targetBank - this.visualBank) * Math.min(1, 10 * dt);
 
-    // Subtle gentle drift toward the glowing Flow Line when not steering
-    const lineX = Math.sin(pos.z * 0.035) * 14;
-    if (steerInput === 0 && this.isGrounded) {
-      const pull = THREE.MathUtils.clamp((lineX - pos.x) * 0.35, -2.5, 2.5);
-      this.body.applyImpulse({ x: pull * dt, y: 0, z: 0 }, true);
-    }
-
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    if (steerInput !== 0) {
+      this.body.applyImpulse({ x: -steerInput * 34 * this.sledConfig.turnSpeed * dt, y: 0, z: 0 }, true);
+    }
 
     // Continuous Ground-Snap Safety Net (prevents ever falling through terrain)
     if (pos.y < groundHeightAtPlayer - 1.0) {
