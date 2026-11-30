@@ -86,7 +86,6 @@ export class GameEngine {
     new NearMissModule(),
     new ZeroDayModule(),
     this.missionModule,
-    new SkyRingsModule(),
     new StormChaserModule(),
     new FlowLineModule(),
     new RibbonTrailModule(),
