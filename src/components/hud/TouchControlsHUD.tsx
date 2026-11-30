@@ -1,33 +1,46 @@
+import { useRef } from 'react';
 import { InputState } from '../../game/SledController';
 
 interface TouchControlsHUDProps {
   onInput: (partial: Partial<InputState>) => void;
 }
 
-const btnStyle: React.CSSProperties = {
-  background: 'rgba(15, 23, 42, 0.55)',
-  backdropFilter: 'blur(6px)',
-  color: '#fff',
-  border: '1px solid rgba(255,255,255,0.2)',
-  borderRadius: 14,
-  padding: '12px 18px',
-  fontWeight: 800,
-  fontSize: 15,
-  touchAction: 'none',
-};
-
 export function TouchControlsHUD({ onInput }: TouchControlsHUDProps) {
+  const startYRef = useRef<number | null>(null);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    startYRef.current = e.clientY;
+    const isLeft = e.clientX < window.innerWidth / 2;
+    onInput({ left: isLeft, right: !isLeft });
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (startYRef.current === null) return;
+    const dy = e.clientY - startYRef.current;
+    if (dy < -36) {
+      onInput({ boost: true });
+    } else if (dy > 36) {
+      onInput({ flip: true });
+    }
+  };
+
+  const handlePointerUp = () => {
+    startYRef.current = null;
+    onInput({ left: false, right: false, boost: false, flip: false });
+  };
+
   return (
-    <div style={{ position: 'absolute', bottom: 110, left: 16, right: 16, display: 'flex', justifyContent: 'space-between', pointerEvents: 'none' }}>
-      <div style={{ display: 'flex', gap: 10, pointerEvents: 'auto' }}>
-        <button style={btnStyle} onPointerDown={() => onInput({ left: true })} onPointerUp={() => onInput({ left: false })} onPointerLeave={() => onInput({ left: false })}>◀</button>
-        <button style={btnStyle} onPointerDown={() => onInput({ right: true })} onPointerUp={() => onInput({ right: false })} onPointerLeave={() => onInput({ right: false })}>▶</button>
-      </div>
-      <div style={{ display: 'flex', gap: 10, pointerEvents: 'auto' }}>
-        <button style={btnStyle} onPointerDown={() => onInput({ flip: true })} onPointerUp={() => onInput({ flip: false })} onPointerLeave={() => onInput({ flip: false })}>FLIP</button>
-        <button style={btnStyle} onPointerDown={() => onInput({ jump: true })} onPointerUp={() => onInput({ jump: false })}>JUMP</button>
-        <button style={{ ...btnStyle, background: 'rgba(234, 88, 12, 0.7)' }} onPointerDown={() => onInput({ boost: true })} onPointerUp={() => onInput({ boost: false })}>🚀</button>
-      </div>
-    </div>
+    <div
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        touchAction: 'none',
+        zIndex: 1,
+      }}
+    />
   );
 }

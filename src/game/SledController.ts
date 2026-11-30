@@ -32,6 +32,7 @@ export class SledController {
   private visualBank = 0;
   private trickSpin = 0;
   private trickFlip = 0;
+  private flipRemaining = 0;
   private trickRoll = 0;
 
   constructor(
@@ -103,9 +104,17 @@ export class SledController {
 
     if (!this.isGrounded) {
       this.airtime += dt;
-      if (input.flip) this.trickFlip += 6.5 * dt;
+      if (input.flip && this.flipRemaining <= 0) {
+        this.flipRemaining = Math.PI * 2;
+      }
+      if (this.flipRemaining > 0) {
+        const step = Math.min(this.flipRemaining, 8.5 * dt);
+        this.trickFlip += step;
+        this.flipRemaining -= step;
+      }
       if (input.roll) this.trickRoll += 8.0 * dt;
     } else {
+      this.flipRemaining = 0;
       if (!wasGrounded) {
         let trickPts = 0;
         let label = '';
