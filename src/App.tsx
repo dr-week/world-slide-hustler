@@ -13,6 +13,7 @@ import { MissionHUD } from './components/hud/MissionHUD';
 import { CockpitHUD } from './components/hud/CockpitHUD';
 import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
 import { GarageModal } from './components/garage/GarageModal';
+import { ShopModal } from './components/garage/ShopModal';
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -22,6 +23,7 @@ export default function App() {
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
   const [showGarage, setShowGarage] = useState(false);
+  const [showShop, setShowShop] = useState(false);
 
   const [stats, setStats] = useState<GameStats>({
     speedKmh: 0,
@@ -69,6 +71,7 @@ export default function App() {
         sled={sled}
         onRandomize={() => applySelection(getRandomBiome(), getRandomCharacter(), getRandomSled())}
         onToggleGarage={() => setShowGarage((v) => !v)}
+        onToggleShop={() => setShowShop((v) => !v)}
         onRestart={() => engineRef.current?.resetRun(biome, character.id, sled)}
       />
 
@@ -83,6 +86,15 @@ export default function App() {
 
       {showGarage && (
         <GarageModal biome={biome} character={character} sled={sled} onSelect={applySelection} />
+      )}
+      {showShop && (
+        <ShopModal
+          coins={stats.coins ?? 0}
+          onBuy={(cost) => {
+            const cur = parseInt(localStorage.getItem('wsh_gold_coins') || '0', 10) || 0;
+            localStorage.setItem('wsh_gold_coins', String(Math.max(0, cur - cost)));
+          }}
+        />
       )}
     </div>
   );
