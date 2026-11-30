@@ -1,4 +1,4 @@
-export type BiomeId = 'alps' | 'sahara' | 'tokyo' | 'amazon' | 'iceland' | 'city';
+export type BiomeId = 'alps' | 'sahara' | 'tokyo' | 'amazon' | 'iceland' | 'city' | 'india' | 'moon';
 
 export interface BiomeConfig {
   id: BiomeId;
@@ -120,6 +120,40 @@ export const BIOMES: Record<BiomeId, BiomeConfig> = {
     obstacleColorA: 0xec4899,
     obstacleColorB: 0x334155,
     particleColor: 0x22d3ee,
+  },
+  india: {
+    id: 'india',
+    name: 'Himalayas & Jaipur',
+    country: 'India',
+    emoji: '🇮🇳',
+    skyColor: 0xffedd5,
+    fogColor: 0xfed7aa,
+    sunColor: 0xf97316,
+    groundColorPrimary: 0xfef3c7,
+    groundColorSecondary: 0xfde68a,
+    groundColorAccent: 0x10b981,
+    friction: 0.03,
+    slopeSteepness: 0.24,
+    obstacleColorA: 0x15803d,
+    obstacleColorB: 0xea580c,
+    particleColor: 0xfbbf24,
+  },
+  moon: {
+    id: 'moon',
+    name: 'Lunar Craters',
+    country: 'The Moon',
+    emoji: '🌙',
+    skyColor: 0x020617,
+    fogColor: 0x0f172a,
+    sunColor: 0xe2e8f0,
+    groundColorPrimary: 0x94a3b8,
+    groundColorSecondary: 0x64748b,
+    groundColorAccent: 0x38bdf8,
+    friction: 0.015,
+    slopeSteepness: 0.22,
+    obstacleColorA: 0x475569,
+    obstacleColorB: 0xcbd5e1,
+    particleColor: 0xe2e8f0,
   },
 };
 

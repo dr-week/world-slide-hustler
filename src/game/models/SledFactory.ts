@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type SledId = 'wooden' | 'rocket' | 'cyber' | 'dune' | 'viking';
+export type SledId = 'wooden' | 'rocket' | 'cyber' | 'dune' | 'viking' | 'cloud' | 'ufo';
 
 export interface SledConfig {
   id: SledId;
@@ -63,6 +63,26 @@ export const SLEDS: Record<SledId, SledConfig> = {
     jumpForce: 1.0,
     boostPower: 1.2,
     accentColor: '#78350f',
+  },
+  cloud: {
+    id: 'cloud',
+    name: 'Flying Nimbus',
+    emoji: '☁️',
+    speedMultiplier: 1.14,
+    turnSpeed: 1.22,
+    jumpForce: 1.35,
+    boostPower: 1.25,
+    accentColor: '#facc15',
+  },
+  ufo: {
+    id: 'ufo',
+    name: 'UFO Saucer',
+    emoji: '🛸',
+    speedMultiplier: 1.18,
+    turnSpeed: 1.3,
+    jumpForce: 1.25,
+    boostPower: 1.3,
+    accentColor: '#22d3ee',
   },
 };
 
@@ -154,6 +174,23 @@ export function createSledMesh(id: SledId): THREE.Group {
     prow.position.set(0, 0.45, -1.25);
     prow.rotation.x = -0.35;
     group.add(prow);
+  } else if (id === 'cloud') {
+    const cloudMat = flatMat(0xfef08a, 0xca8a04);
+    for (let i = -1; i <= 1; i++) {
+      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 - Math.abs(i) * 0.1, 0), cloudMat);
+      puff.position.set(i * 0.35, 0.18, i * 0.25);
+      puff.castShadow = true;
+      group.add(puff);
+    }
+  } else if (id === 'ufo') {
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 0.22, 10), flatMat(0x475569));
+    disc.position.y = 0.16;
+    disc.castShadow = true;
+    group.add(disc);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.08, 6, 12), flatMat(0x22d3ee, 0x06b6d4));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.16;
+    group.add(ring);
   }
 
   // Attach glowing rocket flame exhaust cones to all sleds for Nitro Boost

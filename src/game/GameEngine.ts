@@ -284,6 +284,8 @@ export class GameEngine {
             amazon: 'viking',
             iceland: 'rocket',
             city: 'cyber',
+            india: 'cloud',
+            moon: 'ufo',
           };
           const morphedSled = SLEDS[biomeSledMap[next.id]];
           this.resetRun(next, this.characterId, morphedSled);
