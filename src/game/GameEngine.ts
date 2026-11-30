@@ -27,6 +27,7 @@ import { SkyRingsModule } from './modules/SkyRingsModule';
 import { StormChaserModule } from './modules/StormChaserModule';
 import { FlowLineModule } from './modules/FlowLineModule';
 import { RibbonTrailModule } from './modules/RibbonTrailModule';
+import { StarfieldModule } from './modules/StarfieldModule';
 
 export interface GameStats {
   speedKmh: number;
@@ -86,6 +87,7 @@ export class GameEngine {
     new StormChaserModule(),
     new FlowLineModule(),
     new RibbonTrailModule(),
+    new StarfieldModule(),
   ];
   private onStats: (stats: GameStats) => void;
 
