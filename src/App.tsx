@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { Settings, Shuffle, RotateCcw } from 'lucide-react';
 import { GameEngine, GameStats } from './game/GameEngine';
 import { BiomeConfig, getRandomBiome } from './game/world/Biomes';
 import { CharacterConfig, getRandomCharacter } from './game/models/CharacterFactory';
 import { SledConfig, getRandomSled } from './game/models/SledFactory';
-import { TopHUD } from './components/hud/TopHUD';
-import { SpeedometerHUD } from './components/hud/SpeedometerHUD';
 import { SpeedLinesHUD } from './components/hud/SpeedLinesHUD';
 import { ColorGradeHUD } from './components/hud/ColorGradeHUD';
-import { SmartHintHUD } from './components/hud/SmartHintHUD';
-import { WorldMapHUD } from './components/hud/WorldMapHUD';
-import { MissionHUD } from './components/hud/MissionHUD';
-import { CockpitHUD } from './components/hud/CockpitHUD';
 import { CinematicHUD } from './components/hud/CinematicHUD';
+import { CockpitHUD } from './components/hud/CockpitHUD';
 import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
 import { GarageModal } from './components/garage/GarageModal';
 import { ShopModal } from './components/garage/ShopModal';
@@ -23,18 +19,12 @@ export default function App() {
   const [biome, setBiome] = useState<BiomeConfig>(() => getRandomBiome());
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
-  const [showGarage, setShowGarage] = useState(false);
-  const [showShop, setShowShop] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [tab, setTab] = useState<'garage' | 'shop'>('garage');
 
   const [stats, setStats] = useState<GameStats>({
-    speedKmh: 0,
-    distance: 0,
-    score: 0,
-    boostEnergy: 100,
-    trickText: '',
-    biomeName: biome.name,
-    biomeEmoji: biome.emoji,
-    topSpeed: 0,
+    speedKmh: 0, distance: 0, score: 0, boostEnergy: 100,
+    trickText: '', biomeName: biome.name, biomeEmoji: biome.emoji, topSpeed: 0,
   });
 
   useEffect(() => {
@@ -42,17 +32,12 @@ export default function App() {
     const engine = new GameEngine(containerRef.current, biome, character.id, sled, setStats);
     engineRef.current = engine;
     engine.init();
-    return () => {
-      engine.destroy();
-      engineRef.current = null;
-    };
+    return () => { engine.destroy(); engineRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const applySelection = (b: BiomeConfig, c: CharacterConfig, s: SledConfig) => {
-    setBiome(b);
-    setCharacter(c);
-    setSled(s);
+    setBiome(b); setCharacter(c); setSled(s);
     engineRef.current?.resetRun(b, c.id, s);
   };
 
@@ -63,40 +48,47 @@ export default function App() {
       <CinematicHUD speedKmh={stats.speedKmh} />
       <CockpitHUD active={!!stats.firstPerson} speedKmh={stats.speedKmh} />
       <SpeedLinesHUD speedKmh={stats.speedKmh} />
-      <WorldMapHUD biomeName={stats.biomeName} biomeEmoji={stats.biomeEmoji} distance={stats.distance} />
-      <MissionHUD coins={stats.coins ?? 0} missionText={stats.missionText ?? ''} />
-      <SmartHintHUD trickText={stats.trickText} />
 
-      <TopHUD
-        stats={stats}
-        character={character}
-        sled={sled}
-        onRandomize={() => applySelection(getRandomBiome(), getRandomCharacter(), getRandomSled())}
-        onToggleGarage={() => setShowGarage((v) => !v)}
-        onToggleShop={() => setShowShop((v) => !v)}
-        onRestart={() => engineRef.current?.resetRun(biome, character.id, sled)}
-      />
+      {/* Minimal Top-Left Distance Indicator */}
+      <div style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(15, 23, 42, 0.7)', backdropFilter: 'blur(8px)', padding: '8px 16px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.15)', fontSize: 16, fontWeight: 900, pointerEvents: 'none' }}>
+        {stats.distance}m &nbsp;•&nbsp; <span style={{ color: '#facc15' }}>🪙 {stats.coins ?? 0}</span>
+      </div>
+
+      {/* Single Top-Right Settings Button */}
+      <button onClick={() => setMenuOpen((v) => !v)} style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)', color: '#fff', padding: 12, borderRadius: 99, border: '1px solid rgba(255,255,255,0.2)', display: 'flex', zIndex: 30 }}>
+        <Settings size={20} />
+      </button>
 
       {stats.trickText && (
-        <div style={{ position: 'absolute', top: '24%', left: '50%', transform: 'translateX(-50%)', fontSize: 32, fontWeight: 900, color: '#facc15', textShadow: '0 4px 16px rgba(0,0,0,0.6)', pointerEvents: 'none' }}>
+        <div style={{ position: 'absolute', top: '22%', left: '50%', transform: 'translateX(-50%)', fontSize: 30, fontWeight: 900, color: '#facc15', textShadow: '0 4px 16px rgba(0,0,0,0.6)', pointerEvents: 'none' }}>
           {stats.trickText}
         </div>
       )}
 
-      <SpeedometerHUD speedKmh={stats.speedKmh} boostEnergy={stats.boostEnergy} />
       <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
 
-      {showGarage && (
-        <GarageModal biome={biome} character={character} sled={sled} onSelect={applySelection} />
-      )}
-      {showShop && (
-        <ShopModal
-          coins={stats.coins ?? 0}
-          onBuy={(cost) => {
-            const cur = parseInt(localStorage.getItem('wsh_gold_coins') || '0', 10) || 0;
-            localStorage.setItem('wsh_gold_coins', String(Math.max(0, cur - cost)));
-          }}
-        />
+      {menuOpen && (
+        <div style={{ position: 'absolute', top: 68, right: 16, display: 'flex', flexDirection: 'column', gap: 8, zIndex: 25, alignItems: 'flex-end' }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button onClick={() => applySelection(getRandomBiome(), getRandomCharacter(), getRandomSled())} style={{ background: '#8b5cf6', color: '#fff', padding: '8px 14px', borderRadius: 10, fontWeight: 800, fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Shuffle size={14} /> Randomize
+            </button>
+            <button onClick={() => engineRef.current?.resetRun(biome, character.id, sled)} style={{ background: '#0f172a', color: '#fff', padding: '8px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)' }}>
+              <RotateCcw size={14} />
+            </button>
+            <button onClick={() => setTab(tab === 'garage' ? 'shop' : 'garage')} style={{ background: '#eab308', color: '#0f172a', padding: '8px 14px', borderRadius: 10, fontWeight: 800, fontSize: 12 }}>
+              {tab === 'garage' ? '🪙 Shop' : '🛷 Garage'}
+            </button>
+          </div>
+          {tab === 'garage' ? (
+            <GarageModal biome={biome} character={character} sled={sled} onSelect={applySelection} />
+          ) : (
+            <ShopModal coins={stats.coins ?? 0} onBuy={(cost) => {
+              const cur = parseInt(localStorage.getItem('wsh_gold_coins') || '0', 10) || 0;
+              localStorage.setItem('wsh_gold_coins', String(Math.max(0, cur - cost)));
+            }} />
+          )}
+        </div>
       )}
     </div>
   );
