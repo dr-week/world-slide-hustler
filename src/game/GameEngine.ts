@@ -178,6 +178,16 @@ export class GameEngine {
     };
     for (const mod of this.modules) mod.init(ctx);
     this.isRunning = true;
+    (window as unknown as Record<string, unknown>).__GAME_DEBUG__ = {
+      getStats: () => ({
+        distance: Math.round(this.sledController?.distance ?? 0),
+        speedKmh: Math.round(this.sledController?.speedKmh ?? 0),
+        score: this.sledController?.score ?? 0,
+        biome: this.biome.name,
+        isGrounded: this.sledController?.isGrounded ?? false,
+      }),
+      setInput: (p: Partial<InputState>) => this.setTouchInput(p),
+    };
     this.lastTime = performance.now();
     this.loop(this.lastTime);
   }
