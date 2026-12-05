@@ -16,8 +16,17 @@ try {
   await page.goto('http://127.0.0.1:4179/?seed=qa-smoke', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => Boolean(window.__GAME_DEBUG__?.getStats), { timeout: 8000 });
 
+  const enterBtn = page.getByRole('button', { name: /Enter World/i });
+  if (await enterBtn.count()) {
+    await enterBtn.click();
+    await sleep(1400);
+  }
+
   const hasCanvas = (await page.locator('canvas').count()) > 0;
   const stats = await page.evaluate(() => window.__GAME_DEBUG__.getStats());
+  if (process.env.QA_SCREENSHOT) {
+    await page.screenshot({ path: process.env.QA_SCREENSHOT });
+  }
   await browser.close();
 
   if (!hasCanvas || !stats) throw new Error(`WebGL boot failed (canvas=${hasCanvas}, stats=${JSON.stringify(stats)})`);

@@ -10,7 +10,7 @@ export class TrafficPoolModule implements GameModule {
   public name = 'TrafficPool';
   private root = new THREE.Group();
   private agents: Agent[] = [];
-  private bumpCooldown = 0;
+  private bumpCooldown = 3.0;
 
   public init(ctx: ModuleContext) {
     const carGeo = new THREE.BoxGeometry(1.4, 0.55, 2.5);
