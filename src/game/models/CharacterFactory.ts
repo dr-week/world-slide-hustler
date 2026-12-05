@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getAnimeFaceTexture } from './AnimeFaceTexture';
 
 export type CharacterId = 'santa' | 'einstein' | 'ninja' | 'astronaut' | 'viking' | 'cyber';
 
@@ -108,6 +109,13 @@ export function createCharacterMesh(id: CharacterId): THREE.Group {
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), flatMat(id === 'ninja' ? 0x111827 : skinColor));
   head.position.set(0, 1.38, 0.06);
   head.castShadow = true;
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.46, 0.46),
+    new THREE.MeshBasicMaterial({ map: getAnimeFaceTexture(), transparent: true })
+  );
+  face.position.set(0, 0, -0.265);
+  face.rotation.y = Math.PI;
+  head.add(face);
   group.add(head);
 
   // Character-specific accessories

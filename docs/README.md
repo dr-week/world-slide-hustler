@@ -1,0 +1,13 @@
+# World Slide Hustler (Sunset Plaza) — Overall Documentation
+
+## Strategy & Market Research
+- [Women in Gaming: Audience Strategy](audience-strategy/women-in-gaming.md)
+- [Market Research: Top Games & Gaps](market-research/top-games-and-gaps.md)
+
+## Game Design & Architecture
+- [Pivot Plan: Female-First 3D Dating Sim & Social Hub](game-design/pivot-plan.md)
+- [Japanese Stylized Open-World & Character Customization](game-design/japanese-stylized-world-and-customization.md)
+
+## Art Direction & UI Rules
+- [Procedural Stylized Anime Character Art](art-direction/procedural-anime-characters.md)
+- [UI Rule: Vector Icons Instead of Emojis](ui-rules/icon-system.md)
