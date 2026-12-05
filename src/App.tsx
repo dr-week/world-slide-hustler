@@ -16,6 +16,7 @@ import { RunwaySpotlightHUD } from './components/social/RunwaySpotlightHUD';
 import { MiniMapHUD } from './components/hud/MiniMapHUD';
 import { MenuDrawer } from './components/hud/MenuDrawer';
 import { OnboardingPill } from './components/hud/OnboardingPill';
+import { StartMenuOverlay } from './components/hud/StartMenuOverlay';
 import { GarageModal } from './components/garage/GarageModal';
 import { ShopModal } from './components/garage/ShopModal';
 
@@ -23,6 +24,7 @@ export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
 
+  const [started, setStarted] = useState(false);
   const [biome, setBiome] = useState<BiomeConfig>(() => getRandomBiome());
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
@@ -78,6 +80,7 @@ export default function App() {
       <VibePresetBar />
       <RunwaySpotlightHUD />
       <MiniMapHUD />
+      {!started && <StartMenuOverlay onPlay={() => setStarted(true)} onOpenMenu={() => setMenuOpen(true)} />}
       <OnboardingPill />
       <MenuDrawer
         open={menuOpen}
