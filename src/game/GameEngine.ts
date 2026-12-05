@@ -10,7 +10,7 @@ import { createHairMesh } from './models/HairFactory';
 import { loadCustomAvatar } from './models/CustomAvatarLoader';
 import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
 import { SledConfig, SledId, SLEDS, createSledMesh } from './models/SledFactory';
-import { InputState, SledController } from './SledController';
+import { InputState, SledController, TraversalMode } from './SledController';
 import { GameModule } from './modules/GameModule';
 import { ParticleTrailModule } from './modules/ParticleTrailModule';
 import { CheatCodeModule } from './modules/CheatCodeModule';
@@ -242,6 +242,10 @@ export class GameEngine {
 
   public setPaused(p: boolean) {
     this.paused = p;
+  }
+
+  public setTraversalMode(mode: TraversalMode) {
+    if (this.sledController) this.sledController.traversalMode = mode;
   }
 
   private spawnPlayer() {
