@@ -94,6 +94,7 @@ export default function App() {
         onReset={() => engineRef.current?.resetRun(biome, character.id, sled)}
         onOpenStudio={() => setStudioOpen(true)}
         onTalkNpc={(id) => setActiveNpc(id)}
+        onPlaceProp={(type) => engineRef.current?.placeProp(type)}
       />
     </div>
   );

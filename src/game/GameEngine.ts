@@ -7,6 +7,7 @@ import { ChunkManager } from './world/ChunkManager';
 import { CharacterId, createCharacterMesh } from './models/CharacterFactory';
 import { createGearMesh, GearType } from './models/GearFactory';
 import { createHairMesh } from './models/HairFactory';
+import { createPropMesh, PropType } from './models/PropFactory';
 import { loadCustomAvatar } from './models/CustomAvatarLoader';
 import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
 import { SledConfig, SledId, SLEDS, createSledMesh } from './models/SledFactory';
@@ -246,6 +247,19 @@ export class GameEngine {
 
   public setTraversalMode(mode: TraversalMode) {
     if (this.sledController) this.sledController.traversalMode = mode;
+  }
+
+  public placeProp(type: PropType) {
+    if (!this.sledController) return;
+    const pos = this.sledController.group.position;
+    const yaw = this.sledController.group.rotation.y;
+    const prop = createPropMesh(type);
+    const x = pos.x - Math.sin(yaw) * 3.2;
+    const z = pos.z - Math.cos(yaw) * 3.2;
+    const y = this.chunkManager.getHeight(x, z);
+    prop.position.set(x, y, z);
+    prop.rotation.y = yaw;
+    this.scene.add(prop);
   }
 
   private spawnPlayer() {
