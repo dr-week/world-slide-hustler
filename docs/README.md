@@ -11,3 +11,6 @@
 ## Art Direction & UI Rules
 - [Procedural Stylized Anime Character Art](art-direction/procedural-anime-characters.md)
 - [UI Rule: Vector Icons Instead of Emojis](ui-rules/icon-system.md)
+
+## Partnerships & Avatar Platforms
+- [Customizable 3D Avatar Platforms & Marketing Collaborations](partnerships/avatar-platforms-and-marketing.md)
