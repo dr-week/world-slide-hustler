@@ -3,6 +3,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { createNoise2D } from 'simplex-noise';
 import { BiomeConfig } from './Biomes';
 import { getStylizedTerrainTexture } from './TextureFactory';
+import { getWorldSeed, mulberry32 } from './SeededWorld';
 
 export const CHUNK_SIZE = 96;
 export const CHUNK_SEGMENTS = 16; // 16x16 grid per chunk for ultra-fast streaming
@@ -23,7 +24,8 @@ export class ChunkManager {
   private scene: THREE.Scene;
   private world: RAPIER.World;
   private biome: BiomeConfig;
-  private noise2D = createNoise2D();
+  private worldSeed = getWorldSeed();
+  private noise2D = createNoise2D(mulberry32(this.worldSeed));
   private chunks = new Map<string, ChunkData>();
 
   constructor(scene: THREE.Scene, world: RAPIER.World, biome: BiomeConfig) {
@@ -42,7 +44,8 @@ export class ChunkManager {
     }
     this.chunks.clear();
     this.biome = biome;
-    this.noise2D = createNoise2D();
+    this.worldSeed = getWorldSeed();
+    this.noise2D = createNoise2D(mulberry32(this.worldSeed));
   }
 
   /**
@@ -200,7 +203,7 @@ export class ChunkManager {
 
     // Don't spawn obstacles right on the starting spawn chunk (0, 0)
     if (!(cx === 0 && cz === 0)) {
-      const seed = Math.abs(Math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453);
+      const seed = Math.abs(Math.sin(cx * 12.9898 + cz * 78.233 + (this.worldSeed % 1000)) * 43758.5453);
       const obstacleCount = 7;
 
       for (let i = 0; i < obstacleCount; i++) {

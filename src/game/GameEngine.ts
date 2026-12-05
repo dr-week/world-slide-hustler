@@ -10,6 +10,7 @@ import { createHairMesh } from './models/HairFactory';
 import { createPropMesh, PropType } from './models/PropFactory';
 import { createVehicleMesh } from './models/VehicleFactory';
 import { loadCustomAvatar } from './models/CustomAvatarLoader';
+import { loadWorldProps, saveWorldProp } from './world/WorldDeltaStore';
 import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
 import { SledConfig, SledId, SLEDS, createSledMesh } from './models/SledFactory';
 import { InputState, SledController, TraversalMode } from './SledController';
@@ -32,6 +33,8 @@ import { FlowLineModule } from './modules/FlowLineModule';
 import { PetalModule } from './modules/PetalModule';
 import { TownModule } from './modules/TownModule';
 import { TownNPCModule } from './modules/TownNPCModule';
+import { TownInteriorModule } from './modules/TownInteriorModule';
+import { DayNightModule } from './modules/DayNightModule';
 import { RemotePlayersModule } from './modules/RemotePlayersModule';
 import { AutoQualityModule } from './modules/AutoQualityModule';
 import { RibbonTrailModule } from './modules/RibbonTrailModule';
@@ -97,6 +100,8 @@ export class GameEngine {
     new PetalModule(),
     new TownModule(),
     new TownNPCModule(),
+    new TownInteriorModule(),
+    new DayNightModule(),
     new RemotePlayersModule(),
     new AutoQualityModule(),
     new RibbonTrailModule(),
@@ -192,6 +197,12 @@ export class GameEngine {
       getGroundHeight: (x: number, z: number) => this.chunkManager.getHeight(x, z),
     };
     for (const mod of this.modules) mod.init(ctx);
+    for (const sp of loadWorldProps()) {
+      const m = createPropMesh(sp.type);
+      m.position.set(sp.x, sp.y, sp.z);
+      m.rotation.y = sp.yaw;
+      this.scene.add(m);
+    }
     this.isRunning = true;
     (window as unknown as Record<string, unknown>).__GAME_DEBUG__ = {
       getStats: () => ({
@@ -285,6 +296,7 @@ export class GameEngine {
     prop.position.set(x, y, z);
     prop.rotation.y = yaw;
     this.scene.add(prop);
+    saveWorldProp({ type, x, y, z, yaw });
     window.dispatchEvent(new CustomEvent('prop-placed', { detail: { type, x, y, z, yaw } }));
   }
 
