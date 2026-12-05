@@ -36,6 +36,7 @@ export default function App() {
     if (!containerRef.current) return;
     const engine = new GameEngine(containerRef.current, biome, character.id, sled, setStats);
     engineRef.current = engine;
+    engine.init().catch(console.error);
     const onNearby = (e: Event) => setNearbyNpc((e as CustomEvent<string | null>).detail);
     const onPeers = (e: Event) => setPeerCount((e as CustomEvent<number>).detail);
     window.addEventListener('npc-nearby', onNearby);
