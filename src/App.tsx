@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Settings, Coins, MessageCircle } from 'lucide-react';
+import { Settings, Coins, MessageCircle, Users } from 'lucide-react';
 import { GameEngine, GameStats } from './game/GameEngine';
 import { BiomeConfig, BIOMES, getRandomBiome } from './game/world/Biomes';
 import { CharacterConfig, getRandomCharacter } from './game/models/CharacterFactory';
@@ -23,6 +23,7 @@ export default function App() {
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeNpc, setActiveNpc] = useState<string | null>(null);
   const [nearbyNpc, setNearbyNpc] = useState<string | null>(null);
+  const [peerCount, setPeerCount] = useState(0);
   const [biome, setBiome] = useState<BiomeConfig>(() => BIOMES.sakura);
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
@@ -34,8 +35,10 @@ export default function App() {
     const engine = new GameEngine(containerRef.current, biome, character.id, sled, setStats);
     engineRef.current = engine;
     const onNearby = (e: Event) => setNearbyNpc((e as CustomEvent<string | null>).detail);
+    const onPeers = (e: Event) => setPeerCount((e as CustomEvent<number>).detail);
     window.addEventListener('npc-nearby', onNearby);
-    return () => { window.removeEventListener('npc-nearby', onNearby); engine.destroy(); };
+    window.addEventListener('mesh-peers', onPeers);
+    return () => { window.removeEventListener('npc-nearby', onNearby); window.removeEventListener('mesh-peers', onPeers); engine.destroy(); };
   }, []);
 
   useEffect(() => {
@@ -56,8 +59,10 @@ export default function App() {
 
       {started && !studioOpen && (
         <>
-          <div style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(15, 23, 42, 0.72)', backdropFilter: 'blur(8px)', padding: '8px 14px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.15)', fontSize: 14, fontWeight: 900, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 10, color: '#fff' }}>
-            <span>{stats.distance}m</span>
+          <div style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(15, 23, 42, 0.72)', backdropFilter: 'blur(8px)', padding: '8px 14px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.15)', fontSize: 13, fontWeight: 900, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 10, color: '#fff' }}>
+            <span style={{ color: '#38bdf8', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Users size={14} /> {peerCount + 1}
+            </span>
             <span style={{ color: '#facc15', display: 'flex', alignItems: 'center', gap: 4 }}>
               <Coins size={14} /> {stats.coins ?? 0}
             </span>

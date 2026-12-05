@@ -260,6 +260,7 @@ export class GameEngine {
     prop.position.set(x, y, z);
     prop.rotation.y = yaw;
     this.scene.add(prop);
+    window.dispatchEvent(new CustomEvent('prop-placed', { detail: { type, x, y, z, yaw } }));
   }
 
   private spawnPlayer() {
