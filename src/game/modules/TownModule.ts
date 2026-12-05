@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 import { GameModule, ModuleContext } from './GameModule';
+import { makeFacadeTexture } from '../world/BuildingTextures';
 
 export class TownModule implements GameModule {
   public name = 'Town';
   private group = new THREE.Group();
 
   public init(ctx: ModuleContext) {
-    const flat = (color: number, emissive = 0) =>
-      new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: emissive ? 0.65 : 0, flatShading: true });
+    const flat = (color: number, emissive = 0, map?: THREE.Texture) =>
+      new THREE.MeshStandardMaterial({ color, map, emissive, emissiveIntensity: emissive ? 0.65 : 0, flatShading: true });
 
-    const box = (w: number, h: number, d: number, c: number, x: number, y: number, z: number, em = 0) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flat(c, em));
+    const box = (w: number, h: number, d: number, c: number, x: number, y: number, z: number, em = 0, map?: THREE.Texture) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flat(c, em, map));
       m.position.set(x, y, z);
       this.group.add(m);
     };
@@ -22,16 +23,16 @@ export class TownModule implements GameModule {
     fountain.position.set(0, 0.6, -18);
     this.group.add(plaza, fountain);
 
-    // Cozy Sunset Cafe (Left) & Fashion Boutique (Right)
-    box(8, 5, 6, 0xfff1f2, -16, 2.5, -22);
+    // Cozy Sunset Cafe & Fashion Boutique with detailed facades
+    box(8, 5, 6, 0xffffff, -16, 2.5, -22, 0, makeFacadeTexture('#fff1f2', '#f472b6', '#fef08a'));
     box(8.6, 0.4, 2.5, 0xf472b6, -16, 3.4, -18.2);
-    box(8, 5.5, 6, 0xe9d5ff, 16, 2.75, -22);
+    box(8, 5.5, 6, 0xffffff, 16, 2.75, -22, 0, makeFacadeTexture('#f3e8ff', '#a855f7', '#fde047'));
     box(8.6, 0.4, 2.5, 0xa855f7, 16, 3.6, -18.2);
 
-    // Town Hall (North) & Flower Shop (South-East)
-    box(11, 7, 7, 0xfef3c7, 0, 3.5, -38);
+    // Town Hall & Flower Shop with detailed facades
+    box(11, 7, 7, 0xffffff, 0, 3.5, -38, 0, makeFacadeTexture('#fef3c7', '#d97706', '#fef08a'));
     box(3, 2.5, 3, 0xfacc15, 0, 8.2, -38, 0xfde047);
-    box(6, 4, 5, 0xbbf7d0, 15, 2, -6);
+    box(6, 4, 5, 0xffffff, 15, 2, -6, 0, makeFacadeTexture('#dcfce7', '#10b981', '#fef08a'));
 
     // Cherry Blossom Trees & Floating Festival Lanterns
     for (const [x, z] of [[-10, -10], [10, -10], [-14, -30], [14, -28], [8, -20]]) {
