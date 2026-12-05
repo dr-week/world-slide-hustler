@@ -27,6 +27,7 @@ import { SkyRingsModule } from './modules/SkyRingsModule';
 import { StormChaserModule } from './modules/StormChaserModule';
 import { FlowLineModule } from './modules/FlowLineModule';
 import { PetalModule } from './modules/PetalModule';
+import { TownModule } from './modules/TownModule';
 import { RibbonTrailModule } from './modules/RibbonTrailModule';
 import { StarfieldModule } from './modules/StarfieldModule';
 import { SkidmarksModule } from './modules/SkidmarksModule';
@@ -90,6 +91,7 @@ export class GameEngine {
     new StormChaserModule(),
     new FlowLineModule(),
     new PetalModule(),
+    new TownModule(),
     new RibbonTrailModule(),
     new StarfieldModule(),
     new SkidmarksModule(),
