@@ -62,7 +62,13 @@ export default function App() {
       <EmoteWheelHUD />
       <MiniMapHUD />
       {!started && <StartMenuOverlay onPlay={() => setStarted(true)} onOpenStudio={() => setStudioOpen(true)} />}
-      <CharacterStudioOverlay open={studioOpen} onClose={() => setStudioOpen(false)} onSelectGear={(g) => engineRef.current?.setGear(g)} />
+      <CharacterStudioOverlay
+        open={studioOpen}
+        onClose={() => setStudioOpen(false)}
+        onSelectGear={(g) => engineRef.current?.setGear(g)}
+        onSelectTint={(c) => engineRef.current?.setOutfitTint(c)}
+        onUploadAvatar={(f) => engineRef.current?.loadCustomAvatarFile(f)}
+      />
       <DialogueModal npcId={activeNpc} onClose={() => setActiveNpc(null)} />
       <MenuDrawer
         open={menuOpen}

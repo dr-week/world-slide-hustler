@@ -6,6 +6,8 @@ import { BiomeConfig, BiomeId, getRandomBiome } from './world/Biomes';
 import { ChunkManager } from './world/ChunkManager';
 import { CharacterId, createCharacterMesh } from './models/CharacterFactory';
 import { createGearMesh, GearType } from './models/GearFactory';
+import { loadCustomAvatar } from './models/CustomAvatarLoader';
+import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
 import { SledConfig, SledId, SLEDS, createSledMesh } from './models/SledFactory';
 import { InputState, SledController } from './SledController';
 import { GameModule } from './modules/GameModule';
@@ -133,6 +135,7 @@ export class GameEngine {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.1;
     container.appendChild(this.renderer.domElement);
+    if ('xr' in navigator) container.appendChild(VRButton.createButton(this.renderer));
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -206,6 +209,24 @@ export class GameEngine {
       mesh.position.set(0.45, 0.9, -0.2);
       charGroup.add(mesh);
     }
+  }
+
+  public setOutfitTint(hex: number) {
+    const charGroup = this.sledController?.group.children[1];
+    charGroup?.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
+        o.material.color.setHex(hex);
+      }
+    });
+  }
+
+  public async loadCustomAvatarFile(file: File) {
+    const parent = this.sledController?.group;
+    if (!parent) return;
+    const url = URL.createObjectURL(file);
+    const { scene } = await loadCustomAvatar(url);
+    if (parent.children[1]) parent.remove(parent.children[1]);
+    parent.add(scene);
   }
 
   private spawnPlayer() {

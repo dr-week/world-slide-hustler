@@ -6,19 +6,26 @@ interface CharacterStudioProps {
   open: boolean;
   onClose: () => void;
   onSelectGear: (gear: GearType) => void;
+  onSelectTint: (hex: number) => void;
+  onUploadAvatar: (file: File) => void;
 }
 
 const HAIRS = ['Bob Cut', 'Twin Tails', 'Long Wave', 'Wolf Cut'];
-const OUTFITS = ['Pastel Hoodie', 'Pleated Skirt', 'Kimono Pop', 'Y2K Jacket'];
+const OUTFITS = [
+  { label: 'Pastel Pink', hex: 0xf472b6 },
+  { label: 'Lavender', hex: 0xa78bfa },
+  { label: 'Sky Mint', hex: 0x38bdf8 },
+  { label: 'Sunset Peach', hex: 0xfb923c },
+];
 const GEARS: { id: GearType; label: string }[] = [
   { id: 'none', label: 'None' },
   { id: 'sword', label: 'Starlight Sword' },
   { id: 'blaster', label: 'Heart Blaster' },
 ];
 
-export function CharacterStudioOverlay({ open, onClose, onSelectGear }: CharacterStudioProps) {
+export function CharacterStudioOverlay({ open, onClose, onSelectGear, onSelectTint, onUploadAvatar }: CharacterStudioProps) {
   const [hair, setHair] = useState(HAIRS[0]);
-  const [outfit, setOutfit] = useState(OUTFITS[0]);
+  const [outfit, setOutfit] = useState(OUTFITS[0].label);
   const [gear, setGear] = useState<GearType>('none');
   if (!open) return null;
 
@@ -42,9 +49,9 @@ export function CharacterStudioOverlay({ open, onClose, onSelectGear }: Characte
         </div>
 
         <div>
-          <div style={{ fontSize: 11, color: '#cbd5e1', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Shirt size={12} /> Outfit</div>
+          <div style={{ fontSize: 11, color: '#cbd5e1', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Shirt size={12} /> Outfit Palette</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {OUTFITS.map((o) => <button key={o} onClick={() => setOutfit(o)} style={{ padding: '6px 10px', borderRadius: 10, border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer', background: outfit === o ? '#8b5cf6' : 'rgba(255,255,255,0.1)', color: '#fff' }}>{o}</button>)}
+            {OUTFITS.map((o) => <button key={o.label} onClick={() => { setOutfit(o.label); onSelectTint(o.hex); }} style={{ padding: '6px 10px', borderRadius: 10, border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer', background: outfit === o.label ? '#8b5cf6' : 'rgba(255,255,255,0.1)', color: '#fff' }}>{o.label}</button>)}
           </div>
         </div>
 
@@ -57,7 +64,7 @@ export function CharacterStudioOverlay({ open, onClose, onSelectGear }: Characte
 
         <label style={{ marginTop: 'auto', background: 'rgba(255,255,255,0.08)', border: '1px dashed rgba(255,255,255,0.25)', borderRadius: 12, padding: 12, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' }}>
           <Upload size={14} color="#f472b6" /> Import .VRM / .GLB Avatar
-          <input type="file" accept=".vrm,.glb" style={{ display: 'none' }} />
+          <input type="file" accept=".vrm,.glb" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadAvatar(f); }} style={{ display: 'none' }} />
         </label>
       </div>
     </div>
