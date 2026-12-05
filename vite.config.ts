@@ -7,4 +7,15 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['@dimforge/rapier3d-compat'],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three', '@pixiv/three-vrm'],
+          physics: ['@dimforge/rapier3d-compat'],
+          network: ['trystero', '@supabase/supabase-js'],
+        },
+      },
+    },
+  },
 });

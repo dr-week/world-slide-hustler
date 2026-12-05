@@ -2,10 +2,12 @@
 
 > **Start Here**: [Simple Game & Metaverse Guide (UX, Mechanics, VR & Open-Source Tools)](SIMPLE_GUIDE.md)
 > **Execution Plan**: [Step-Wise Execution Plan](EXECUTION_PLAN.md)
+> **Next Phases**: [Next Open-World Phases](OPEN_WORLD_PHASES.md)
 > **Remake Plan**: [Remake Audit & Clean Task List](REMAKE_ROADMAP.md)
 
 ## Architecture, Packaging & VR
 - [Game Architecture, Packaging & VR Headset Support](architecture/game-architecture-and-packaging.md)
+- [Small-Footprint Optimization Guide (Three.js + Vite)](architecture/footprint-optimization.md)
 - [Environment & Physics Rules](systems/environment-and-physics-rules.md)
 - [Game Menu, Onboarding & Character Generation Flow](systems/menu-onboarding-flow.md)
 - [Google Login & Global Cloud Saves (Supabase SDK)](systems/google-auth-and-cloud-saves.md)
