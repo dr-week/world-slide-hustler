@@ -5,6 +5,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { BiomeConfig, BiomeId, getRandomBiome } from './world/Biomes';
 import { ChunkManager } from './world/ChunkManager';
 import { CharacterId, createCharacterMesh } from './models/CharacterFactory';
+import { createGearMesh, GearType } from './models/GearFactory';
 import { SledConfig, SledId, SLEDS, createSledMesh } from './models/SledFactory';
 import { InputState, SledController } from './SledController';
 import { GameModule } from './modules/GameModule';
@@ -191,6 +192,19 @@ export class GameEngine {
     };
     this.lastTime = performance.now();
     this.loop(this.lastTime);
+  }
+
+  public setGear(gear: GearType) {
+    const charGroup = this.sledController?.group.children[1];
+    if (!charGroup) return;
+    const prev = charGroup.getObjectByName('__gear__');
+    if (prev) charGroup.remove(prev);
+    const mesh = createGearMesh(gear);
+    if (mesh) {
+      mesh.name = '__gear__';
+      mesh.position.set(0.45, 0.9, -0.2);
+      charGroup.add(mesh);
+    }
   }
 
   private spawnPlayer() {

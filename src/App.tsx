@@ -63,6 +63,7 @@ export default function App() {
         onClose={() => setMenuOpen(false)}
         onRandomize={() => applySelection(getRandomBiome(), getRandomCharacter(), getRandomSled())}
         onReset={() => engineRef.current?.resetRun(biome, character.id, sled)}
+        onSelectGear={(g) => engineRef.current?.setGear(g)}
       />
     </div>
   );

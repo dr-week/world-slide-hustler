@@ -1,22 +1,30 @@
 import { useState } from 'react';
 import { Heart, MapPin, Shirt, Sparkles, X, Shuffle, RotateCcw } from 'lucide-react';
 import { INITIAL_NPCS } from '../../game/narrative/DatingEngine';
+import { GearType } from '../../game/models/GearFactory';
 
 interface MenuDrawerProps {
   open: boolean;
   onClose: () => void;
   onRandomize: () => void;
   onReset: () => void;
+  onSelectGear?: (gear: GearType) => void;
 }
 
 type Tab = 'crushes' | 'closet' | 'map';
 const HAIRS = ['Bob Cut', 'Twin Tails', 'Long Wave'];
 const OUTFITS = ['Pastel Hoodie', 'Pleated Skirt', 'Kimono Pop'];
+const GEARS: { id: GearType; label: string }[] = [
+  { id: 'none', label: 'No Gear' },
+  { id: 'sword', label: 'Starlight Sword' },
+  { id: 'blaster', label: 'Heart Blaster' },
+];
 
-export function MenuDrawer({ open, onClose, onRandomize, onReset }: MenuDrawerProps) {
+export function MenuDrawer({ open, onClose, onRandomize, onReset, onSelectGear }: MenuDrawerProps) {
   const [tab, setTab] = useState<Tab>('crushes');
   const [hair, setHair] = useState(HAIRS[0]);
   const [outfit, setOutfit] = useState(OUTFITS[0]);
+  const [gear, setGear] = useState<GearType>('none');
   if (!open) return null;
 
   return (
@@ -47,6 +55,9 @@ export function MenuDrawer({ open, onClose, onRandomize, onReset }: MenuDrawerPr
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
             {OUTFITS.map((o) => <button key={o} onClick={() => setOutfit(o)} style={{ padding: '4px 8px', borderRadius: 8, border: 'none', fontSize: 11, cursor: 'pointer', background: outfit === o ? '#8b5cf6' : 'rgba(255,255,255,0.1)', color: '#fff' }}>{o}</button>)}
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+            {GEARS.map((g) => <button key={g.id} onClick={() => { setGear(g.id); onSelectGear?.(g.id); }} style={{ padding: '4px 8px', borderRadius: 8, border: 'none', fontSize: 11, cursor: 'pointer', background: gear === g.id ? '#22d3ee' : 'rgba(255,255,255,0.1)', color: gear === g.id ? '#0f172a' : '#fff', fontWeight: 700 }}>{g.label}</button>)}
           </div>
         </div>
       )}
