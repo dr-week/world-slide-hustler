@@ -6,6 +6,7 @@ interface CharacterStudioProps {
   open: boolean;
   onClose: () => void;
   onSelectGear: (gear: GearType) => void;
+  onSelectHair: (hair: string) => void;
   onSelectTint: (hex: number) => void;
   onUploadAvatar: (file: File) => void;
 }
@@ -23,7 +24,7 @@ const GEARS: { id: GearType; label: string }[] = [
   { id: 'blaster', label: 'Heart Blaster' },
 ];
 
-export function CharacterStudioOverlay({ open, onClose, onSelectGear, onSelectTint, onUploadAvatar }: CharacterStudioProps) {
+export function CharacterStudioOverlay({ open, onClose, onSelectGear, onSelectHair, onSelectTint, onUploadAvatar }: CharacterStudioProps) {
   const [hair, setHair] = useState(HAIRS[0]);
   const [outfit, setOutfit] = useState(OUTFITS[0].label);
   const [gear, setGear] = useState<GearType>('none');
@@ -44,7 +45,7 @@ export function CharacterStudioOverlay({ open, onClose, onSelectGear, onSelectTi
         <div>
           <div style={{ fontSize: 11, color: '#cbd5e1', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}><Sparkles size={12} /> Hairstyle</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {HAIRS.map((h) => <button key={h} onClick={() => setHair(h)} style={{ padding: '6px 10px', borderRadius: 10, border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer', background: hair === h ? '#ec4899' : 'rgba(255,255,255,0.1)', color: '#fff' }}>{h}</button>)}
+            {HAIRS.map((h) => <button key={h} onClick={() => { setHair(h); onSelectHair(h); }} style={{ padding: '6px 10px', borderRadius: 10, border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer', background: hair === h ? '#ec4899' : 'rgba(255,255,255,0.1)', color: '#fff' }}>{h}</button>)}
           </div>
         </div>
 

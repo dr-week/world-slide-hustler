@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Settings, Coins } from 'lucide-react';
+import { Settings, Coins, MessageCircle } from 'lucide-react';
 import { GameEngine, GameStats } from './game/GameEngine';
 import { BiomeConfig, BIOMES, getRandomBiome } from './game/world/Biomes';
 import { CharacterConfig, getRandomCharacter } from './game/models/CharacterFactory';
@@ -21,6 +21,7 @@ export default function App() {
   const [started, setStarted] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeNpc, setActiveNpc] = useState<string | null>(null);
+  const [nearbyNpc, setNearbyNpc] = useState<string | null>(null);
   const [biome, setBiome] = useState<BiomeConfig>(() => BIOMES.sakura);
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
@@ -31,7 +32,9 @@ export default function App() {
     if (!containerRef.current) return;
     const engine = new GameEngine(containerRef.current, biome, character.id, sled, setStats);
     engineRef.current = engine;
-    return () => { engine.destroy(); };
+    const onNearby = (e: Event) => setNearbyNpc((e as CustomEvent<string | null>).detail);
+    window.addEventListener('npc-nearby', onNearby);
+    return () => { window.removeEventListener('npc-nearby', onNearby); engine.destroy(); };
   }, []);
 
   useEffect(() => {
@@ -65,6 +68,11 @@ export default function App() {
           <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
           <EmoteWheelHUD />
           <MiniMapHUD />
+          {nearbyNpc && !activeNpc && (
+            <button onClick={() => setActiveNpc(nearbyNpc)} style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 35, background: '#ec4899', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 18px', fontSize: 13, fontWeight: 900, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, boxShadow: '0 8px 20px rgba(236,72,153,0.4)' }}>
+              <MessageCircle size={15} /> Chat with {nearbyNpc.toUpperCase()}
+            </button>
+          )}
         </>
       )}
       {!started && <StartMenuOverlay onPlay={(_n, tint) => { engineRef.current?.setOutfitTint(tint); setStarted(true); }} onOpenStudio={() => setStudioOpen(true)} />}
@@ -72,6 +80,7 @@ export default function App() {
         open={studioOpen}
         onClose={() => setStudioOpen(false)}
         onSelectGear={(g) => engineRef.current?.setGear(g)}
+        onSelectHair={(h) => engineRef.current?.setHairstyle(h)}
         onSelectTint={(c) => engineRef.current?.setOutfitTint(c)}
         onUploadAvatar={(f) => engineRef.current?.loadCustomAvatarFile(f)}
       />

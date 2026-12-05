@@ -6,6 +6,7 @@ import { BiomeConfig, BiomeId, getRandomBiome } from './world/Biomes';
 import { ChunkManager } from './world/ChunkManager';
 import { CharacterId, createCharacterMesh } from './models/CharacterFactory';
 import { createGearMesh, GearType } from './models/GearFactory';
+import { createHairMesh } from './models/HairFactory';
 import { loadCustomAvatar } from './models/CustomAvatarLoader';
 import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
 import { SledConfig, SledId, SLEDS, createSledMesh } from './models/SledFactory';
@@ -210,6 +211,17 @@ export class GameEngine {
       mesh.position.set(0.45, 0.9, -0.2);
       charGroup.add(mesh);
     }
+  }
+
+  public setHairstyle(style: string) {
+    const charGroup = this.sledController?.group.children[1];
+    if (!charGroup) return;
+    const prev = charGroup.getObjectByName('__hair__');
+    if (prev) charGroup.remove(prev);
+    const hair = createHairMesh(style);
+    hair.name = '__hair__';
+    hair.position.set(0, 1.4, 0.06);
+    charGroup.add(hair);
   }
 
   public setOutfitTint(hex: number) {
