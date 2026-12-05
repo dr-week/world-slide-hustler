@@ -11,6 +11,7 @@ import { CockpitHUD } from './components/hud/CockpitHUD';
 import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
 import { PhotoModeHUD } from './components/social/PhotoModeHUD';
 import { EmoteWheelHUD } from './components/social/EmoteWheelHUD';
+import { VibePresetBar } from './components/social/VibePresetBar';
 import { MenuDrawer } from './components/hud/MenuDrawer';
 import { OnboardingPill } from './components/hud/OnboardingPill';
 import { GarageModal } from './components/garage/GarageModal';
@@ -72,6 +73,7 @@ export default function App() {
 
       <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
       <EmoteWheelHUD />
+      <VibePresetBar />
       <OnboardingPill />
       <MenuDrawer
         open={menuOpen}
