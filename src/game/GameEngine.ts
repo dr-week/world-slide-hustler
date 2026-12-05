@@ -115,13 +115,13 @@ export class GameEngine {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(biome.skyColor);
-    this.scene.fog = new THREE.FogExp2(biome.fogColor, 0.0065);
+    this.scene.fog = new THREE.Fog(biome.fogColor, 45, 130);
 
     this.camera = new THREE.PerspectiveCamera(
       65,
       container.clientWidth / container.clientHeight,
       0.5,
-      350
+      145
     );
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });

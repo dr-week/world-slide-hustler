@@ -70,9 +70,9 @@ export class ChunkManager {
 
     const activeKeys = new Set<string>();
 
-    // Stream chunks only in the forward downhill direction (-Z)
+    // Stream 3x3 chunks around player for 360° town & low GPU load
     for (let dx = -1; dx <= 1; dx++) {
-      for (let dz = -4; dz <= 0; dz++) {
+      for (let dz = -1; dz <= 1; dz++) {
         const cx = currentCX + dx;
         const cz = currentCZ + dz;
         const key = `${cx},${cz}`;
