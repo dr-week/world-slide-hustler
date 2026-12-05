@@ -5,6 +5,8 @@
 
 ## Architecture, Packaging & VR
 - [Game Architecture, Packaging & VR Headset Support](architecture/game-architecture-and-packaging.md)
+- [Environment & Physics Rules](systems/environment-and-physics-rules.md)
+- [Feature, Task & Research Automation Process](systems/feature-and-task-management.md)
 
 ## Strategy & Market Research
 - [Women in Gaming: Audience Strategy](audience-strategy/women-in-gaming.md)
