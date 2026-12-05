@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Play, Shirt, UserPlus, Sparkles, ArrowRight, Settings, ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+import { Play, Shirt, UserPlus, Sparkles, ArrowRight, Settings, ArrowLeft, Volume2, VolumeX, LogIn } from 'lucide-react';
+import { signInWithGoogle } from '../../game/services/CloudSaveService';
 
 interface StartMenuOverlayProps {
   onPlay: (name: string, tint: number) => void;
@@ -44,6 +45,9 @@ export function StartMenuOverlay({ onPlay, onOpenStudio }: StartMenuOverlayProps
             </button>
             <button onClick={() => setView('settings')} style={{ background: 'transparent', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span>Settings</span><Settings size={15} />
+            </button>
+            <button onClick={() => signInWithGoogle()} style={{ background: 'rgba(255,255,255,0.92)', color: '#0f172a', border: 'none', borderRadius: 14, padding: '10px 18px', fontSize: 13, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span>Sign in with Google</span><LogIn size={15} />
             </button>
           </div>
         )}

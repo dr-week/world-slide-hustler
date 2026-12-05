@@ -8,6 +8,7 @@
 - [Game Architecture, Packaging & VR Headset Support](architecture/game-architecture-and-packaging.md)
 - [Environment & Physics Rules](systems/environment-and-physics-rules.md)
 - [Game Menu, Onboarding & Character Generation Flow](systems/menu-onboarding-flow.md)
+- [Google Login & Global Cloud Saves (Supabase SDK)](systems/google-auth-and-cloud-saves.md)
 - [Feature, Task & Research Automation Process](systems/feature-and-task-management.md)
 
 ## Strategy & Market Research

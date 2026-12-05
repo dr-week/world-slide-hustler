@@ -12,6 +12,7 @@
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.14.0",
     "@pixiv/three-vrm": "^3.6.1",
+    "@supabase/supabase-js": "^2.120.0",
     "colyseus.js": "^0.16.22",
     "inkjs": "^2.4.0",
     "lucide-react": "^0.468.0",
