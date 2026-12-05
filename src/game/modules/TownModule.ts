@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GameModule, ModuleContext } from './GameModule';
 import { makeFacadeTexture } from '../world/BuildingTextures';
+import { makeToonMaterial } from '../world/ToonMaterials';
 
 export class TownModule implements GameModule {
   public name = 'Town';
@@ -8,7 +9,7 @@ export class TownModule implements GameModule {
 
   public init(ctx: ModuleContext) {
     const flat = (color: number, emissive = 0, map?: THREE.Texture) =>
-      new THREE.MeshStandardMaterial({ color, map, emissive, emissiveIntensity: emissive ? 0.65 : 0, flatShading: true });
+      makeToonMaterial(color, emissive, map);
 
     const box = (w: number, h: number, d: number, c: number, x: number, y: number, z: number, em = 0, map?: THREE.Texture) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flat(c, em, map));

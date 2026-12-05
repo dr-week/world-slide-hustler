@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Settings, Shuffle, RotateCcw } from 'lucide-react';
+import { Settings, Shuffle, RotateCcw, Shirt } from 'lucide-react';
 import { GameEngine, GameStats } from './game/GameEngine';
 import { BiomeConfig, getRandomBiome } from './game/world/Biomes';
 import { CharacterConfig, getRandomCharacter } from './game/models/CharacterFactory';
@@ -17,6 +17,7 @@ import { MiniMapHUD } from './components/hud/MiniMapHUD';
 import { MenuDrawer } from './components/hud/MenuDrawer';
 import { OnboardingPill } from './components/hud/OnboardingPill';
 import { StartMenuOverlay } from './components/hud/StartMenuOverlay';
+import { ClosetModal } from './components/social/ClosetModal';
 import { GarageModal } from './components/garage/GarageModal';
 import { ShopModal } from './components/garage/ShopModal';
 
@@ -25,6 +26,7 @@ export default function App() {
   const engineRef = useRef<GameEngine | null>(null);
 
   const [started, setStarted] = useState(false);
+  const [closetOpen, setClosetOpen] = useState(false);
   const [biome, setBiome] = useState<BiomeConfig>(() => getRandomBiome());
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
@@ -80,6 +82,10 @@ export default function App() {
       <VibePresetBar />
       <RunwaySpotlightHUD />
       <MiniMapHUD />
+      <button onClick={() => setClosetOpen((v) => !v)} style={{ position: 'absolute', top: 16, left: 170, zIndex: 25, background: 'rgba(15, 23, 42, 0.78)', color: '#f472b6', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 999, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>
+        <Shirt size={14} /> Closet
+      </button>
+      <ClosetModal open={closetOpen} onClose={() => setClosetOpen(false)} />
       {!started && <StartMenuOverlay onPlay={() => setStarted(true)} onOpenMenu={() => setMenuOpen(true)} />}
       <OnboardingPill />
       <MenuDrawer
