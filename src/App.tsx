@@ -50,21 +50,23 @@ export default function App() {
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
       <ColorGradeHUD biomeName={stats.biomeName} />
 
-      <div style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(15, 23, 42, 0.72)', backdropFilter: 'blur(8px)', padding: '8px 14px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.15)', fontSize: 14, fontWeight: 900, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 10, color: '#fff' }}>
-        <span>{stats.distance}m</span>
-        <span style={{ color: '#facc15', display: 'flex', alignItems: 'center', gap: 4 }}>
-          <Coins size={14} /> {stats.coins ?? 0}
-        </span>
-      </div>
-
-      <PhotoModeHUD />
-      <button onClick={() => setMenuOpen((v) => !v)} style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)', color: '#fff', padding: 12, borderRadius: 99, border: '1px solid rgba(255,255,255,0.2)', display: 'flex', zIndex: 30, cursor: 'pointer' }}>
-        <Settings size={18} />
-      </button>
-
-      <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
-      <EmoteWheelHUD />
-      <MiniMapHUD />
+      {started && !studioOpen && (
+        <>
+          <div style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(15, 23, 42, 0.72)', backdropFilter: 'blur(8px)', padding: '8px 14px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.15)', fontSize: 14, fontWeight: 900, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 10, color: '#fff' }}>
+            <span>{stats.distance}m</span>
+            <span style={{ color: '#facc15', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Coins size={14} /> {stats.coins ?? 0}
+            </span>
+          </div>
+          <PhotoModeHUD />
+          <button onClick={() => setMenuOpen((v) => !v)} style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)', color: '#fff', padding: 12, borderRadius: 99, border: '1px solid rgba(255,255,255,0.2)', display: 'flex', zIndex: 30, cursor: 'pointer' }}>
+            <Settings size={18} />
+          </button>
+          <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
+          <EmoteWheelHUD />
+          <MiniMapHUD />
+        </>
+      )}
       {!started && <StartMenuOverlay onPlay={(_n, tint) => { engineRef.current?.setOutfitTint(tint); setStarted(true); }} onOpenStudio={() => setStudioOpen(true)} />}
       <CharacterStudioOverlay
         open={studioOpen}
