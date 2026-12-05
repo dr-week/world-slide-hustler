@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Settings, Coins } from 'lucide-react';
 import { GameEngine, GameStats } from './game/GameEngine';
-import { BiomeConfig, getRandomBiome } from './game/world/Biomes';
+import { BiomeConfig, BIOMES, getRandomBiome } from './game/world/Biomes';
 import { CharacterConfig, getRandomCharacter } from './game/models/CharacterFactory';
 import { SledConfig, getRandomSled } from './game/models/SledFactory';
 import { ColorGradeHUD } from './components/hud/ColorGradeHUD';
@@ -21,7 +21,7 @@ export default function App() {
   const [started, setStarted] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeNpc, setActiveNpc] = useState<string | null>(null);
-  const [biome, setBiome] = useState<BiomeConfig>(() => getRandomBiome());
+  const [biome, setBiome] = useState<BiomeConfig>(() => BIOMES.sakura);
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
   const [menuOpen, setMenuOpen] = useState(false);

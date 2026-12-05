@@ -317,6 +317,7 @@ export class GameEngine {
           let next = getRandomBiome();
           if (next.id === this.biome.id) next = getRandomBiome();
           const biomeSledMap: Record<BiomeId, SledId> = {
+            sakura: 'cloud',
             alps: 'wooden',
             sahara: 'dune',
             tokyo: 'cyber',

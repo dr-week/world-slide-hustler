@@ -1,4 +1,4 @@
-export type BiomeId = 'alps' | 'sahara' | 'tokyo' | 'amazon' | 'iceland' | 'city' | 'india' | 'moon';
+export type BiomeId = 'sakura' | 'alps' | 'sahara' | 'tokyo' | 'amazon' | 'iceland' | 'city' | 'india' | 'moon';
 
 export interface BiomeConfig {
   id: BiomeId;
@@ -19,6 +19,23 @@ export interface BiomeConfig {
 }
 
 export const BIOMES: Record<BiomeId, BiomeConfig> = {
+  sakura: {
+    id: 'sakura',
+    name: 'Sunset Plaza',
+    country: 'Sakura Town',
+    emoji: '🌸',
+    skyColor: 0xfbcfe8,
+    fogColor: 0xfce7f3,
+    sunColor: 0xfff1f2,
+    groundColorPrimary: 0xbbf7d0,
+    groundColorSecondary: 0x86efac,
+    groundColorAccent: 0xf9a8d4,
+    friction: 0.04,
+    slopeSteepness: 0,
+    obstacleColorA: 0xf472b6,
+    obstacleColorB: 0xa78bfa,
+    particleColor: 0xf9a8d4,
+  },
   alps: {
     id: 'alps',
     name: 'Swiss Alps',
