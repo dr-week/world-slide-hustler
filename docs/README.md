@@ -1,5 +1,8 @@
 # World Slide Hustler (Sunset Plaza) — Overall Documentation
 
+## Architecture, Packaging & VR
+- [Game Architecture, Packaging & VR Headset Support](architecture/game-architecture-and-packaging.md)
+
 ## Strategy & Market Research
 - [Women in Gaming: Audience Strategy](audience-strategy/women-in-gaming.md)
 - [Market Research: Top Games & Gaps](market-research/top-games-and-gaps.md)

@@ -11,12 +11,14 @@ import { EmoteWheelHUD } from './components/social/EmoteWheelHUD';
 import { MiniMapHUD } from './components/hud/MiniMapHUD';
 import { MenuDrawer } from './components/hud/MenuDrawer';
 import { StartMenuOverlay } from './components/hud/StartMenuOverlay';
+import { CharacterStudioOverlay } from './components/social/CharacterStudioOverlay';
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
 
   const [started, setStarted] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
   const [biome, setBiome] = useState<BiomeConfig>(() => getRandomBiome());
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
@@ -57,13 +59,14 @@ export default function App() {
       <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
       <EmoteWheelHUD />
       <MiniMapHUD />
-      {!started && <StartMenuOverlay onPlay={() => setStarted(true)} onOpenMenu={() => setMenuOpen(true)} />}
+      {!started && <StartMenuOverlay onPlay={() => setStarted(true)} onOpenStudio={() => setStudioOpen(true)} />}
+      <CharacterStudioOverlay open={studioOpen} onClose={() => setStudioOpen(false)} onSelectGear={(g) => engineRef.current?.setGear(g)} />
       <MenuDrawer
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onRandomize={() => applySelection(getRandomBiome(), getRandomCharacter(), getRandomSled())}
         onReset={() => engineRef.current?.resetRun(biome, character.id, sled)}
-        onSelectGear={(g) => engineRef.current?.setGear(g)}
+        onOpenStudio={() => setStudioOpen(true)}
       />
     </div>
   );
