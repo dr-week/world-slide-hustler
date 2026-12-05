@@ -72,6 +72,7 @@ export class GameEngine {
   private animFrameId = 0;
   private lastTime = 0;
   private isRunning = false;
+  private paused = true;
   private topSpeed = 0;
   private levelTimer = 45;
   private skyDropTimer = 0;
@@ -229,6 +230,10 @@ export class GameEngine {
     parent.add(scene);
   }
 
+  public setPaused(p: boolean) {
+    this.paused = p;
+  }
+
   private spawnPlayer() {
     this.chunkManager.update(0, 0);
     const startY = this.chunkManager.getHeight(0, 0) + 2.0;
@@ -281,7 +286,7 @@ export class GameEngine {
     const dt = Math.min((now - this.lastTime) / 1000, 0.05);
     this.lastTime = now;
 
-    if (this.world && this.sledController) {
+    if (this.world && this.sledController && !this.paused) {
       const pPos = this.sledController.body.translation();
       const groundH = this.chunkManager.getHeight(pPos.x, pPos.z);
 

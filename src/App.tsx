@@ -34,6 +34,10 @@ export default function App() {
     return () => { engine.destroy(); };
   }, []);
 
+  useEffect(() => {
+    engineRef.current?.setPaused(!started || studioOpen);
+  }, [started, studioOpen]);
+
   const applySelection = (b: BiomeConfig, c: CharacterConfig, s: SledConfig) => {
     setBiome(b);
     setCharacter(c);
@@ -61,7 +65,7 @@ export default function App() {
       <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
       <EmoteWheelHUD />
       <MiniMapHUD />
-      {!started && <StartMenuOverlay onPlay={() => setStarted(true)} onOpenStudio={() => setStudioOpen(true)} />}
+      {!started && <StartMenuOverlay onPlay={(_n, tint) => { engineRef.current?.setOutfitTint(tint); setStarted(true); }} onOpenStudio={() => setStudioOpen(true)} />}
       <CharacterStudioOverlay
         open={studioOpen}
         onClose={() => setStudioOpen(false)}
