@@ -10,6 +10,8 @@ import { CinematicHUD } from './components/hud/CinematicHUD';
 import { CockpitHUD } from './components/hud/CockpitHUD';
 import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
 import { PhotoModeHUD } from './components/social/PhotoModeHUD';
+import { MenuDrawer } from './components/hud/MenuDrawer';
+import { OnboardingPill } from './components/hud/OnboardingPill';
 import { GarageModal } from './components/garage/GarageModal';
 import { ShopModal } from './components/garage/ShopModal';
 
@@ -68,6 +70,13 @@ export default function App() {
       )}
 
       <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
+      <OnboardingPill />
+      <MenuDrawer
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onRandomize={() => applySelection(getRandomBiome(), getRandomCharacter(), getRandomSled())}
+        onReset={() => engineRef.current?.resetRun(biome, character.id, sled)}
+      />
 
       {menuOpen && (
         <div style={{ position: 'absolute', top: 68, right: 16, display: 'flex', flexDirection: 'column', gap: 8, zIndex: 25, alignItems: 'flex-end' }}>
