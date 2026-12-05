@@ -74,7 +74,7 @@ export default function App() {
           <TouchControlsHUD onInput={(p) => engineRef.current?.setTouchInput(p)} />
           <EmoteWheelHUD />
           <MiniMapHUD />
-          <TraversalPill onChange={(m) => engineRef.current?.setTraversalMode(m)} />
+          <TraversalPill onChange={(m) => engineRef.current?.setTraversalMode(m)} onAction={() => engineRef.current?.triggerStuntOrFight()} />
           {nearbyNpc && !activeNpc && (
             <button onClick={() => setActiveNpc(nearbyNpc)} style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 35, background: '#ec4899', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 18px', fontSize: 13, fontWeight: 900, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, boxShadow: '0 8px 20px rgba(236,72,153,0.4)' }}>
               <MessageCircle size={15} /> Chat with {nearbyNpc.toUpperCase()}

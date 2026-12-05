@@ -12,7 +12,7 @@ export interface InputState {
   roll?: boolean;
 }
 
-export type TraversalMode = 'walk' | 'run' | 'slide' | 'fly';
+export type TraversalMode = 'walk' | 'run' | 'car' | 'hoverboard' | 'plane';
 
 export class SledController {
   public body: RAPIER.RigidBody;
@@ -143,14 +143,14 @@ export class SledController {
 
     if (this.jumpCooldown > 0) this.jumpCooldown -= dt;
 
-    // Multi-mode open-world traversal: Walk, Run, Slide, Fly
+    // Multi-mode open-world traversal: Walk, Run, Car, Hoverboard, Plane
     const sledMesh = this.group.children[0];
-    if (sledMesh) sledMesh.visible = this.traversalMode === 'slide';
-    const speeds: Record<TraversalMode, number> = { walk: 10, run: 20, slide: 28, fly: 26 };
-    const moving = input.left || input.right || input.boost || this.traversalMode === 'fly';
+    if (sledMesh) sledMesh.visible = false;
+    const speeds: Record<TraversalMode, number> = { walk: 10, run: 20, car: 30, hoverboard: 26, plane: 32 };
+    const moving = input.left || input.right || input.boost || this.traversalMode === 'plane';
     if (moving) {
       const sp = speeds[this.traversalMode] * (input.boost ? 1.3 : 1);
-      const vy = this.traversalMode === 'fly' ? (input.boost ? 6 : 1.2) : vel.y;
+      const vy = this.traversalMode === 'plane' ? (input.boost ? 7 : 1.4) : vel.y;
       this.body.setLinvel({ x: forward.x * sp, y: vy, z: forward.z * sp }, true);
     } else if (this.isGrounded) {
       this.body.setLinvel({ x: vel.x * Math.max(0, 1 - 10 * dt), y: vel.y, z: vel.z * Math.max(0, 1 - 10 * dt) }, true);
