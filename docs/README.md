@@ -9,6 +9,7 @@
 - [Environment & Physics Rules](systems/environment-and-physics-rules.md)
 - [Game Menu, Onboarding & Character Generation Flow](systems/menu-onboarding-flow.md)
 - [Google Login & Global Cloud Saves (Supabase SDK)](systems/google-auth-and-cloud-saves.md)
+- [Multi-Store Distribution (Google Play, Steam & itch.io)](distribution/multi-store-support.md)
 - [Feature, Task & Research Automation Process](systems/feature-and-task-management.md)
 
 ## Strategy & Market Research
