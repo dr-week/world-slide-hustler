@@ -1,0 +1,9 @@
+{
+  "name": "Sunset Plaza",
+  "short_name": "Sunset Plaza",
+  "description": "Open-World Social Town & Creator Studio",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#0f172a",
+  "theme_color": "#ec4899"
+}

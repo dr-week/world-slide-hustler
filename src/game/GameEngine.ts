@@ -33,6 +33,7 @@ import { PetalModule } from './modules/PetalModule';
 import { TownModule } from './modules/TownModule';
 import { TownNPCModule } from './modules/TownNPCModule';
 import { RemotePlayersModule } from './modules/RemotePlayersModule';
+import { AutoQualityModule } from './modules/AutoQualityModule';
 import { RibbonTrailModule } from './modules/RibbonTrailModule';
 import { StarfieldModule } from './modules/StarfieldModule';
 import { SparksModule } from './modules/SparksModule';
@@ -97,6 +98,7 @@ export class GameEngine {
     new TownModule(),
     new TownNPCModule(),
     new RemotePlayersModule(),
+    new AutoQualityModule(),
     new RibbonTrailModule(),
     new StarfieldModule(),
     new SparksModule(),
@@ -138,6 +140,11 @@ export class GameEngine {
     this.renderer.toneMappingExposure = 1.1;
     container.appendChild(this.renderer.domElement);
     if ('xr' in navigator) container.appendChild(VRButton.createButton(this.renderer));
+    window.addEventListener('auto-quality', (e: Event) => {
+      const low = (e as CustomEvent<boolean>).detail;
+      this.renderer.setPixelRatio(low ? 1 : Math.min(window.devicePixelRatio, 2));
+      this.renderer.shadowMap.enabled = !low;
+    });
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
