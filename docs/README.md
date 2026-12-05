@@ -7,6 +7,7 @@
 ## Game Design & Architecture
 - [Pivot Plan: Female-First 3D Dating Sim & Social Hub](game-design/pivot-plan.md)
 - [Japanese Stylized Open-World & Character Customization](game-design/japanese-stylized-world-and-customization.md)
+- [Creator Studio & Shy-Creator Virtual Sandbox (Web + VR)](game-design/creator-studio-vr-sandbox.md)
 
 ## Art Direction & UI Rules
 - [Procedural Stylized Anime Character Art](art-direction/procedural-anime-characters.md)
