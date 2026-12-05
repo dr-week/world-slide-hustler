@@ -13,6 +13,7 @@ import { PhotoModeHUD } from './components/social/PhotoModeHUD';
 import { EmoteWheelHUD } from './components/social/EmoteWheelHUD';
 import { VibePresetBar } from './components/social/VibePresetBar';
 import { RunwaySpotlightHUD } from './components/social/RunwaySpotlightHUD';
+import { MiniMapHUD } from './components/hud/MiniMapHUD';
 import { MenuDrawer } from './components/hud/MenuDrawer';
 import { OnboardingPill } from './components/hud/OnboardingPill';
 import { GarageModal } from './components/garage/GarageModal';
@@ -76,6 +77,7 @@ export default function App() {
       <EmoteWheelHUD />
       <VibePresetBar />
       <RunwaySpotlightHUD />
+      <MiniMapHUD />
       <OnboardingPill />
       <MenuDrawer
         open={menuOpen}
