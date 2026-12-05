@@ -9,6 +9,7 @@ import { ColorGradeHUD } from './components/hud/ColorGradeHUD';
 import { CinematicHUD } from './components/hud/CinematicHUD';
 import { CockpitHUD } from './components/hud/CockpitHUD';
 import { TouchControlsHUD } from './components/hud/TouchControlsHUD';
+import { PhotoModeHUD } from './components/social/PhotoModeHUD';
 import { GarageModal } from './components/garage/GarageModal';
 import { ShopModal } from './components/garage/ShopModal';
 
@@ -52,6 +53,8 @@ export default function App() {
       <div style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(15, 23, 42, 0.7)', backdropFilter: 'blur(8px)', padding: '8px 16px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.15)', fontSize: 16, fontWeight: 900, pointerEvents: 'none' }}>
         {stats.distance}m &nbsp;•&nbsp; <span style={{ color: '#facc15' }}>🪙 {stats.coins ?? 0}</span>
       </div>
+
+      <PhotoModeHUD />
 
       {/* Single Top-Right Settings Button */}
       <button onClick={() => setMenuOpen((v) => !v)} style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)', color: '#fff', padding: 12, borderRadius: 99, border: '1px solid rgba(255,255,255,0.2)', display: 'flex', zIndex: 30 }}>
