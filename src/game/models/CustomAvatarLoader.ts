@@ -1,8 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { VRMLoaderPlugin, VRM } from '@pixiv/three-vrm';
 
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('./draco/');
+
 const loader = new GLTFLoader();
+loader.setDRACOLoader(dracoLoader);
 loader.register((parser) => new VRMLoaderPlugin(parser));
 
 export async function loadCustomAvatar(url: string): Promise<{ scene: THREE.Group; vrm?: VRM }> {

@@ -295,15 +295,23 @@ export class ChunkManager {
     });
   }
 
-  private createObstacleMesh(variant: number, isCity: boolean): THREE.Group {
+  private static sharedGeos = {
+    houseBox: new THREE.BoxGeometry(2.6, 2.8, 2.6),
+    roofCone: new THREE.ConeGeometry(2.1, 1.8, 4),
+    trunk: new THREE.CylinderGeometry(0.35, 0.5, 1.6, 5),
+    foliage: new THREE.ConeGeometry(1.7, 2.6, 6),
+    cap: new THREE.ConeGeometry(1.15, 1.8, 6),
+    rock: new THREE.DodecahedronGeometry(1.35, 0),
+    impostor: new THREE.PlaneGeometry(3.4, 4.8),
+  };
+
+  private createObstacleMesh(variant: number, isCity: boolean): THREE.Object3D {
     const g = new THREE.Group();
+    const shared = ChunkManager.sharedGeos;
     if (isCity || variant === 2) {
-      // Low-Poly House / Skyscraper
-      const h = isCity ? 6 + (variant * 3) : 2.8;
-      const building = new THREE.Mesh(
-        new THREE.BoxGeometry(2.6, h, 2.6),
-        new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorB, flatShading: true })
-      );
+      const h = isCity ? 6 + variant * 3 : 2.8;
+      const geo = isCity ? new THREE.BoxGeometry(2.6, h, 2.6) : shared.houseBox;
+      const building = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorB, flatShading: true }));
       building.position.y = h / 2;
       building.castShadow = true;
       g.add(building);
@@ -311,60 +319,38 @@ export class ChunkManager {
       if (isCity) {
         const neonRoof = new THREE.Mesh(
           new THREE.BoxGeometry(2.7, 0.35, 2.7),
-          new THREE.MeshStandardMaterial({
-            color: this.biome.obstacleColorA,
-            emissive: this.biome.obstacleColorA,
-            emissiveIntensity: 0.9,
-            flatShading: true,
-          })
+          new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorA, emissive: this.biome.obstacleColorA, emissiveIntensity: 0.9, flatShading: true })
         );
         neonRoof.position.y = h + 0.15;
         g.add(neonRoof);
       } else {
-        const roof = new THREE.Mesh(
-          new THREE.ConeGeometry(2.1, 1.8, 4),
-          new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorA, flatShading: true })
-        );
+        const roof = new THREE.Mesh(shared.roofCone, new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorA, flatShading: true }));
         roof.position.y = h + 0.9;
         roof.rotation.y = Math.PI / 4;
         roof.castShadow = true;
         g.add(roof);
       }
     } else if (variant === 0) {
-      const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.35, 0.5, 1.6, 5),
-        new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorB, flatShading: true })
-      );
+      const trunk = new THREE.Mesh(shared.trunk, new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorB, flatShading: true }));
       trunk.position.y = 0.8;
-      trunk.castShadow = true;
-      g.add(trunk);
-
-      const foliage1 = new THREE.Mesh(
-        new THREE.ConeGeometry(1.7, 2.6, 6),
-        new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorA, flatShading: true })
-      );
+      const foliage1 = new THREE.Mesh(shared.foliage, new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorA, flatShading: true }));
       foliage1.position.y = 2.6;
-      foliage1.castShadow = true;
-      g.add(foliage1);
-
-      const snowCap = new THREE.Mesh(
-        new THREE.ConeGeometry(1.15, 1.8, 6),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true })
-      );
+      const snowCap = new THREE.Mesh(shared.cap, new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true }));
       snowCap.position.y = 4.1;
-      snowCap.castShadow = true;
-      g.add(snowCap);
+      g.add(trunk, foliage1, snowCap);
     } else {
-      const rock = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(1.35, 0),
-        new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorB, flatShading: true })
-      );
+      const rock = new THREE.Mesh(shared.rock, new THREE.MeshStandardMaterial({ color: this.biome.obstacleColorB, flatShading: true }));
       rock.position.y = 0.9;
       rock.scale.set(1.2, 0.9, 1.1);
-      rock.castShadow = true;
       g.add(rock);
     }
-    return g;
+
+    const lod = new THREE.LOD();
+    lod.addLevel(g, 0);
+    const card = new THREE.Mesh(shared.impostor, new THREE.MeshBasicMaterial({ color: this.biome.obstacleColorA, side: THREE.DoubleSide }));
+    card.position.y = 2.4;
+    lod.addLevel(card, 68);
+    return lod;
   }
 
   private removeChunk(chunk: ChunkData) {

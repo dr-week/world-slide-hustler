@@ -34,6 +34,7 @@ import { PetalModule } from './modules/PetalModule';
 import { TownModule } from './modules/TownModule';
 import { TownNPCModule } from './modules/TownNPCModule';
 import { TownInteriorModule } from './modules/TownInteriorModule';
+import { GrammarDistrictModule } from './modules/GrammarDistrictModule';
 import { DayNightModule } from './modules/DayNightModule';
 import { WebXRModule } from './modules/WebXRModule';
 import { BlobShadowModule } from './modules/BlobShadowModule';
@@ -104,6 +105,7 @@ export class GameEngine {
     new TownModule(),
     new TownNPCModule(),
     new TownInteriorModule(),
+    new GrammarDistrictModule(),
     new DayNightModule(),
     new WebXRModule(),
     new BlobShadowModule(),

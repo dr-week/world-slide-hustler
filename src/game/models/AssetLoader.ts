@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('./draco/');
+
 const loader = new GLTFLoader();
+loader.setDRACOLoader(dracoLoader);
 const cache = new Map<string, THREE.Object3D | null>();
 
-/**
- * Loads a premade .glb model from /models/... with in-memory caching.
- * Returns null if the file does not exist so callers can fall back to procedural meshes.
- */
 export async function loadPremadeModel(
   url: string,
   targetHeight?: number
@@ -33,10 +34,7 @@ export async function loadPremadeModel(
       const box = new THREE.Box3().setFromObject(root);
       const size = new THREE.Vector3();
       box.getSize(size);
-      if (size.y > 0) {
-        const scale = targetHeight / size.y;
-        root.scale.multiplyScalar(scale);
-      }
+      if (size.y > 0) root.scale.multiplyScalar(targetHeight / size.y);
     }
 
     cache.set(url, root);
