@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, MapPin, Shirt, Sparkles, X, Shuffle, RotateCcw } from 'lucide-react';
+import { Heart, MapPin, Shirt, Sparkles, X, Shuffle, RotateCcw, Share2 } from 'lucide-react';
 import { INITIAL_NPCS } from '../../game/narrative/DatingEngine';
 
 interface MenuDrawerProps {
@@ -15,7 +15,16 @@ type Tab = 'crushes' | 'map';
 
 export function MenuDrawer({ open, onClose, onRandomize, onReset, onOpenStudio, onTalkNpc }: MenuDrawerProps) {
   const [tab, setTab] = useState<Tab>('crushes');
+  const [copied, setCopied] = useState(false);
   if (!open) return null;
+
+  const copyInvite = () => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.get('room')) url.searchParams.set('room', 'sunset-vip');
+    void navigator.clipboard?.writeText(url.toString());
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
 
   return (
     <div style={{ position: 'absolute', top: 68, right: 16, width: 256, background: 'rgba(15, 23, 42, 0.92)', backdropFilter: 'blur(14px)', borderRadius: 18, border: '1px solid rgba(255,255,255,0.18)', padding: 14, zIndex: 40, color: '#fff' }}>
@@ -35,7 +44,7 @@ export function MenuDrawer({ open, onClose, onRandomize, onReset, onOpenStudio, 
       {tab === 'crushes' && INITIAL_NPCS.map((n) => (
         <button key={n.id} onClick={() => { onClose(); onTalkNpc(n.id); }} style={{ width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer', padding: '8px 10px', borderRadius: 10, background: 'rgba(255,255,255,0.06)', marginBottom: 6, fontSize: 12, color: '#fff' }}>
           <div style={{ fontWeight: 800, display: 'flex', justifyContent: 'space-between' }}>{n.name} <span style={{ color: '#f472b6' }}>{n.affinity}</span></div>
-          <div style={{ color: '#cbd5e1', fontSize: 11 }}>{n.role} • Tap to Chat</div>
+          <div style={{ color: '#cbd5e1', fontSize: 11 }}>{n.role}</div>
         </button>
       ))}
       {tab === 'map' && (
@@ -45,6 +54,9 @@ export function MenuDrawer({ open, onClose, onRandomize, onReset, onOpenStudio, 
           <div>Town Hall — Kael</div>
         </div>
       )}
+      <button onClick={copyInvite} style={{ width: '100%', padding: '8px', borderRadius: 10, border: '1px solid rgba(56,189,248,0.4)', background: 'rgba(56,189,248,0.14)', color: '#38bdf8', fontWeight: 800, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 6 }}>
+        <Share2 size={13} /> {copied ? 'Invite Link Copied!' : 'Copy Friend Invite'}
+      </button>
       <button onClick={() => { onClose(); onOpenStudio(); }} style={{ width: '100%', padding: '9px', borderRadius: 10, border: 'none', background: '#ec4899', color: '#fff', fontWeight: 800, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 6 }}>
         <Shirt size={14} /> Open Character Studio
       </button>

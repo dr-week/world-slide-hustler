@@ -20,15 +20,12 @@ import { GamificationModule } from './modules/GamificationModule';
 import { AutoSkillModule } from './modules/AutoSkillModule';
 import { LofiAudioModule } from './modules/LofiAudioModule';
 import { SkyModule } from './modules/SkyModule';
-import { CyberBillboardModule } from './modules/CyberBillboardModule';
 import { AIRivalsModule } from './modules/AIRivalsModule';
 import { WaterModule } from './modules/WaterModule';
 import { AuraModule } from './modules/AuraModule';
 import { NearMissModule } from './modules/NearMissModule';
 import { ZeroDayModule } from './modules/ZeroDayModule';
 import { MissionModule } from './modules/MissionModule';
-import { SkyRingsModule } from './modules/SkyRingsModule';
-import { StormChaserModule } from './modules/StormChaserModule';
 import { FlowLineModule } from './modules/FlowLineModule';
 import { PetalModule } from './modules/PetalModule';
 import { TownModule } from './modules/TownModule';
@@ -36,7 +33,6 @@ import { TownNPCModule } from './modules/TownNPCModule';
 import { RemotePlayersModule } from './modules/RemotePlayersModule';
 import { RibbonTrailModule } from './modules/RibbonTrailModule';
 import { StarfieldModule } from './modules/StarfieldModule';
-import { SkidmarksModule } from './modules/SkidmarksModule';
 import { SparksModule } from './modules/SparksModule';
 import { SonicEventsModule } from './modules/SonicEventsModule';
 import { CopsChaseModule } from './modules/CopsChaseModule';
@@ -254,6 +250,7 @@ export class GameEngine {
     const playerGroup = new THREE.Group();
 
     const sledMesh = createSledMesh(this.sledConfig.id);
+    if (this.biome.id === 'sakura') sledMesh.visible = false;
     const charMesh = createCharacterMesh(this.characterId);
     charMesh.position.set(0, 0.12, 0.15);
 
