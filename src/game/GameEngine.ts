@@ -35,6 +35,9 @@ import { TownModule } from './modules/TownModule';
 import { TownNPCModule } from './modules/TownNPCModule';
 import { TownInteriorModule } from './modules/TownInteriorModule';
 import { GrammarDistrictModule } from './modules/GrammarDistrictModule';
+import { TrafficPoolModule } from './modules/TrafficPoolModule';
+import { MischiefModule } from './modules/MischiefModule';
+import { HustleModule } from './modules/HustleModule';
 import { DayNightModule } from './modules/DayNightModule';
 import { WebXRModule } from './modules/WebXRModule';
 import { BlobShadowModule } from './modules/BlobShadowModule';
@@ -106,6 +109,10 @@ export class GameEngine {
     new TownNPCModule(),
     new TownInteriorModule(),
     new GrammarDistrictModule(),
+    new TrafficPoolModule(),
+    new MischiefModule(),
+    new HustleModule(),
+    new CopsChaseModule(),
     new DayNightModule(),
     new WebXRModule(),
     new BlobShadowModule(),

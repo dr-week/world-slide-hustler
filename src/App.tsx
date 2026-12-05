@@ -15,6 +15,7 @@ import { CharacterStudioOverlay } from './components/social/CharacterStudioOverl
 import { DialogueModal } from './components/social/DialogueModal';
 import { TraversalPill } from './components/hud/TraversalPill';
 import { WorldStateBadge } from './components/hud/WorldStateBadge';
+import { MischiefBadge } from './components/hud/MischiefBadge';
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -70,6 +71,7 @@ export default function App() {
           </div>
           <PhotoModeHUD />
           <WorldStateBadge />
+          <MischiefBadge />
           <button onClick={() => setMenuOpen((v) => !v)} style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)', color: '#fff', padding: 12, borderRadius: 99, border: '1px solid rgba(255,255,255,0.2)', display: 'flex', zIndex: 30, cursor: 'pointer' }}>
             <Settings size={18} />
           </button>

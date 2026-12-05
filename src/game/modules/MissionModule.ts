@@ -23,8 +23,11 @@ export class MissionModule implements GameModule {
   private tricksCount = 0;
   private lastTrick = '';
 
+  private onReward = (e: Event) => this.addCoins((e as CustomEvent<number>).detail);
+
   public init() {
     this.coins = parseInt(localStorage.getItem(COINS_KEY) || '0', 10) || 0;
+    window.addEventListener('hustle-reward', this.onReward);
   }
 
   public getCurrentMissionText(ctx: ModuleContext): string {
@@ -59,5 +62,7 @@ export class MissionModule implements GameModule {
     localStorage.setItem(COINS_KEY, String(this.coins));
   }
 
-  public dispose() {}
+  public dispose() {
+    window.removeEventListener('hustle-reward', this.onReward);
+  }
 }
