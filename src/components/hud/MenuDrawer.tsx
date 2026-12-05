@@ -8,11 +8,12 @@ interface MenuDrawerProps {
   onRandomize: () => void;
   onReset: () => void;
   onOpenStudio: () => void;
+  onTalkNpc: (id: string) => void;
 }
 
 type Tab = 'crushes' | 'map';
 
-export function MenuDrawer({ open, onClose, onRandomize, onReset, onOpenStudio }: MenuDrawerProps) {
+export function MenuDrawer({ open, onClose, onRandomize, onReset, onOpenStudio, onTalkNpc }: MenuDrawerProps) {
   const [tab, setTab] = useState<Tab>('crushes');
   if (!open) return null;
 
@@ -32,10 +33,10 @@ export function MenuDrawer({ open, onClose, onRandomize, onReset, onOpenStudio }
         ))}
       </div>
       {tab === 'crushes' && INITIAL_NPCS.map((n) => (
-        <div key={n.id} style={{ padding: '8px 10px', borderRadius: 10, background: 'rgba(255,255,255,0.06)', marginBottom: 6, fontSize: 12 }}>
+        <button key={n.id} onClick={() => { onClose(); onTalkNpc(n.id); }} style={{ width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer', padding: '8px 10px', borderRadius: 10, background: 'rgba(255,255,255,0.06)', marginBottom: 6, fontSize: 12, color: '#fff' }}>
           <div style={{ fontWeight: 800, display: 'flex', justifyContent: 'space-between' }}>{n.name} <span style={{ color: '#f472b6' }}>{n.affinity}</span></div>
-          <div style={{ color: '#cbd5e1', fontSize: 11 }}>{n.role}</div>
-        </div>
+          <div style={{ color: '#cbd5e1', fontSize: 11 }}>{n.role} • Tap to Chat</div>
+        </button>
       ))}
       {tab === 'map' && (
         <div style={{ fontSize: 12, color: '#cbd5e1', lineHeight: 1.6, marginBottom: 8 }}>

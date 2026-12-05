@@ -51,6 +51,7 @@ export class ChunkManager {
    * - Rolling hills, banked valleys, and jumpable dunes
    */
   public getHeight(wx: number, wz: number): number {
+    if (wz > -90 && wz < 40 && Math.abs(wx) < 60) return 0;
     const slope = wz * (this.biome.slopeSteepness + 0.1); // Always strong downhill along -Z
     const largeHills = this.noise2D(wx * 0.008, wz * 0.008) * 9.0;
     const mediumWaves = this.noise2D(wx * 0.025 + 100, wz * 0.025 + 100) * 3.0;

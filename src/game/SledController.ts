@@ -66,28 +66,14 @@ export class SledController {
     const pos = this.body.translation();
     const vel = this.body.linvel();
 
-    // Free Snowboarding Carving Left & Right (no line restriction)
+    // 360-degree open-world character steering
     const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-    const maxYaw = 0.55;
-    const targetYaw = steerInput * maxYaw;
-    this.yaw += (targetYaw - this.yaw) * Math.min(1, 9 * dt);
+    this.yaw += steerInput * 2.6 * dt;
 
-    const targetBank = steerInput * 0.35;
+    const targetBank = steerInput * 0.18;
     this.visualBank += (targetBank - this.visualBank) * Math.min(1, 10 * dt);
 
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-    if (steerInput !== 0) {
-      this.body.applyImpulse({ x: -steerInput * 34 * this.sledConfig.turnSpeed * dt, y: 0, z: 0 }, true);
-    }
-
-    // Elastic dead-zone Flow Line return: 100% free within ±12m, gentle elastic return beyond 12m
-    const lineX = Math.sin(pos.z * 0.035) * 14;
-    const dist = pos.x - lineX;
-    if (Math.abs(dist) > 12 && steerInput === 0) {
-      const excess = dist - Math.sign(dist) * 12;
-      const elasticPull = THREE.MathUtils.clamp(-excess * 0.45, -6, 6);
-      this.body.applyImpulse({ x: elasticPull * dt, y: 0, z: 0 }, true);
-    }
 
     // Continuous Ground-Snap Safety Net (prevents ever falling through terrain)
     if (pos.y < groundHeightAtPlayer - 1.0) {
@@ -154,12 +140,14 @@ export class SledController {
 
     if (this.jumpCooldown > 0) this.jumpCooldown -= dt;
 
-    // Smooth downhill drive
-    const driveForce = (this.isGrounded ? 28 : 8) * this.sledConfig.speedMultiplier * dt;
-    this.body.applyImpulse(
-      { x: forward.x * driveForce, y: 0, z: forward.z * driveForce },
-      true
-    );
+    // 360-degree open-world walk/run (no forced downhill sliding)
+    const moving = input.left || input.right || input.boost;
+    if (moving) {
+      const walkSpeed = input.boost ? 22 : 12;
+      this.body.setLinvel({ x: forward.x * walkSpeed, y: vel.y, z: forward.z * walkSpeed }, true);
+    } else if (this.isGrounded) {
+      this.body.setLinvel({ x: vel.x * Math.max(0, 1 - 10 * dt), y: vel.y, z: vel.z * Math.max(0, 1 - 10 * dt) }, true);
+    }
 
     // Jump (-30% height)
     if (input.jump && this.isGrounded && this.jumpCooldown <= 0) {

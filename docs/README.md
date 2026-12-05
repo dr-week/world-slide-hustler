@@ -1,6 +1,7 @@
 # World Slide Hustler (Sunset Plaza) — Overall Documentation
 
 > **Start Here**: [Simple Game & Metaverse Guide (UX, Mechanics, VR & Open-Source Tools)](SIMPLE_GUIDE.md)
+> **Remake Plan**: [Remake Audit & Clean Task List](REMAKE_ROADMAP.md)
 
 ## Architecture, Packaging & VR
 - [Game Architecture, Packaging & VR Headset Support](architecture/game-architecture-and-packaging.md)

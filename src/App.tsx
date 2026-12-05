@@ -12,6 +12,7 @@ import { MiniMapHUD } from './components/hud/MiniMapHUD';
 import { MenuDrawer } from './components/hud/MenuDrawer';
 import { StartMenuOverlay } from './components/hud/StartMenuOverlay';
 import { CharacterStudioOverlay } from './components/social/CharacterStudioOverlay';
+import { DialogueModal } from './components/social/DialogueModal';
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -19,6 +20,7 @@ export default function App() {
 
   const [started, setStarted] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
+  const [activeNpc, setActiveNpc] = useState<string | null>(null);
   const [biome, setBiome] = useState<BiomeConfig>(() => getRandomBiome());
   const [character, setCharacter] = useState<CharacterConfig>(() => getRandomCharacter());
   const [sled, setSled] = useState<SledConfig>(() => getRandomSled());
@@ -61,12 +63,14 @@ export default function App() {
       <MiniMapHUD />
       {!started && <StartMenuOverlay onPlay={() => setStarted(true)} onOpenStudio={() => setStudioOpen(true)} />}
       <CharacterStudioOverlay open={studioOpen} onClose={() => setStudioOpen(false)} onSelectGear={(g) => engineRef.current?.setGear(g)} />
+      <DialogueModal npcId={activeNpc} onClose={() => setActiveNpc(null)} />
       <MenuDrawer
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onRandomize={() => applySelection(getRandomBiome(), getRandomCharacter(), getRandomSled())}
         onReset={() => engineRef.current?.resetRun(biome, character.id, sled)}
         onOpenStudio={() => setStudioOpen(true)}
+        onTalkNpc={(id) => setActiveNpc(id)}
       />
     </div>
   );
