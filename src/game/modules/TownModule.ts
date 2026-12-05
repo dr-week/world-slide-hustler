@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GameModule, ModuleContext } from './GameModule';
 import { makeFacadeTexture } from '../world/BuildingTextures';
-import { makeToonMaterial } from '../world/ToonMaterials';
+import { makeToonMaterial, makeCuteMatCapMaterial } from '../world/ToonMaterials';
 
 export class TownModule implements GameModule {
   public name = 'Town';
@@ -28,7 +28,7 @@ export class TownModule implements GameModule {
     // Central Pastel Fountain Plaza + Dynamic Water Ring
     const plaza = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 0.14, 12), flat(0xfde68a));
     plaza.position.set(0, 0.07, -18);
-    const fountain = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.1, 1.1, 8), flat(0xfbcfe8));
+    const fountain = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.1, 1.1, 8), makeCuteMatCapMaterial(0xfbcfe8));
     fountain.position.set(0, 0.6, -18);
     this.fountainRing = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.6, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
     this.fountainRing.rotation.x = -Math.PI / 2;

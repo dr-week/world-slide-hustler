@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { BiomeConfig } from '../world/Biomes';
-import { SledController } from '../SledController';
+import { InputState, SledController } from '../SledController';
 
 export interface ModuleContext {
   scene: THREE.Scene;
@@ -9,6 +9,9 @@ export interface ModuleContext {
   sled: SledController;
   biome: BiomeConfig;
   getGroundHeight?: (x: number, z: number) => number;
+  renderer?: THREE.WebGLRenderer;
+  xrRig?: THREE.Group;
+  setInput?: (partial: Partial<InputState>) => void;
 }
 
 export interface GameModule {

@@ -35,6 +35,8 @@ import { TownModule } from './modules/TownModule';
 import { TownNPCModule } from './modules/TownNPCModule';
 import { TownInteriorModule } from './modules/TownInteriorModule';
 import { DayNightModule } from './modules/DayNightModule';
+import { WebXRModule } from './modules/WebXRModule';
+import { BlobShadowModule } from './modules/BlobShadowModule';
 import { RemotePlayersModule } from './modules/RemotePlayersModule';
 import { AutoQualityModule } from './modules/AutoQualityModule';
 import { RibbonTrailModule } from './modules/RibbonTrailModule';
@@ -61,6 +63,7 @@ export class GameEngine {
   private container: HTMLElement;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
+  private xrRig = new THREE.Group();
   private renderer: THREE.WebGLRenderer;
   private composer: EffectComposer;
   private world!: RAPIER.World;
@@ -102,6 +105,8 @@ export class GameEngine {
     new TownNPCModule(),
     new TownInteriorModule(),
     new DayNightModule(),
+    new WebXRModule(),
+    new BlobShadowModule(),
     new RemotePlayersModule(),
     new AutoQualityModule(),
     new RibbonTrailModule(),
@@ -134,6 +139,8 @@ export class GameEngine {
       0.5,
       145
     );
+    this.xrRig.add(this.camera);
+    this.scene.add(this.xrRig);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.xr.enabled = true;
@@ -148,7 +155,7 @@ export class GameEngine {
     window.addEventListener('auto-quality', (e: Event) => {
       const low = (e as CustomEvent<boolean>).detail;
       this.renderer.setPixelRatio(low ? 1 : Math.min(window.devicePixelRatio, 2));
-      this.renderer.shadowMap.enabled = !low;
+      this.renderer.shadowMap.enabled = !low && !this.renderer.xr.isPresenting;
     });
 
     this.composer = new EffectComposer(this.renderer);
@@ -195,6 +202,9 @@ export class GameEngine {
       sled: this.sledController,
       biome: this.biome,
       getGroundHeight: (x: number, z: number) => this.chunkManager.getHeight(x, z),
+      renderer: this.renderer,
+      xrRig: this.xrRig,
+      setInput: (p: Partial<InputState>) => this.setTouchInput(p),
     };
     for (const mod of this.modules) mod.init(ctx);
     for (const sp of loadWorldProps()) {
@@ -215,7 +225,7 @@ export class GameEngine {
       setInput: (p: Partial<InputState>) => this.setTouchInput(p),
     };
     this.lastTime = performance.now();
-    this.loop(this.lastTime);
+    this.renderer.setAnimationLoop(this.loop);
   }
 
   public setGear(gear: GearType) {
@@ -348,7 +358,6 @@ export class GameEngine {
 
   private loop = (now: number) => {
     if (!this.isRunning) return;
-    this.animFrameId = requestAnimationFrame(this.loop);
 
     const dt = Math.min((now - this.lastTime) / 1000, 0.05);
     this.lastTime = now;
@@ -366,6 +375,9 @@ export class GameEngine {
         sled: this.sledController,
         biome: this.biome,
         getGroundHeight: (x: number, z: number) => this.chunkManager.getHeight(x, z),
+        renderer: this.renderer,
+        xrRig: this.xrRig,
+        setInput: (p: Partial<InputState>) => this.setTouchInput(p),
       };
       for (const mod of this.modules) mod.update(dt, ctx);
 
@@ -435,30 +447,34 @@ export class GameEngine {
         }
       }
 
-      // Race-Car Fixed Chase Camera OR First-Person Cockpit Camera (C key)
-      const yaw = this.sledController.group.rotation.y;
-      const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-      const speedRatio = Math.min(1, this.sledController.speedKmh / 160);
+      // Race-Car Fixed Chase Camera OR First-Person Cockpit Camera (flatscreen only)
+      if (!this.renderer.xr.isPresenting) {
+        const yaw = this.sledController.group.rotation.y;
+        const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+        const speedRatio = Math.min(1, this.sledController.speedKmh / 160);
 
-      if (this.firstPerson) {
-        const fpPos = new THREE.Vector3(pPos.x, pPos.y + 1.55, pPos.z).addScaledVector(forward, 0.4);
-        this.camera.position.lerp(fpPos, 0.45);
-        this.camera.lookAt(new THREE.Vector3(pPos.x, pPos.y + 0.5, pPos.z).addScaledVector(forward, 16));
-      } else {
-        const camY = 8.5 - speedRatio * 1.2;
-        const targetCamPos = new THREE.Vector3(pPos.x, pPos.y, pPos.z)
-          .addScaledVector(forward, -10.5)
-          .add(new THREE.Vector3(0, camY, 0));
+        if (this.firstPerson) {
+          const fpPos = new THREE.Vector3(pPos.x, pPos.y + 1.55, pPos.z).addScaledVector(forward, 0.4);
+          this.camera.position.lerp(fpPos, 0.45);
+          this.camera.lookAt(new THREE.Vector3(pPos.x, pPos.y + 0.5, pPos.z).addScaledVector(forward, 16));
+        } else {
+          const camY = 8.5 - speedRatio * 1.2;
+          const targetCamPos = new THREE.Vector3(pPos.x, pPos.y, pPos.z)
+            .addScaledVector(forward, -10.5)
+            .add(new THREE.Vector3(0, camY, 0));
 
-        this.camera.position.lerp(targetCamPos, 0.14);
-        const lookTarget = new THREE.Vector3(pPos.x, pPos.y - 3.5, pPos.z).addScaledVector(forward, 14);
-        this.camera.lookAt(lookTarget);
+          this.camera.position.lerp(targetCamPos, 0.14);
+          const lookTarget = new THREE.Vector3(pPos.x, pPos.y - 3.5, pPos.z).addScaledVector(forward, 14);
+          this.camera.lookAt(lookTarget);
+        }
+
+        // Hyper-Speed FOV Warp (62 -> 96 deg)
+        const targetFov = Math.min(96, 62 + this.sledController.speedKmh * 0.24);
+        this.camera.fov += (targetFov - this.camera.fov) * 0.08;
+        this.camera.updateProjectionMatrix();
+      } else if (this.renderer.shadowMap.enabled) {
+        this.renderer.shadowMap.enabled = false;
       }
-
-      // Hyper-Speed FOV Warp (62 -> 96 deg)
-      const targetFov = Math.min(96, 62 + this.sledController.speedKmh * 0.24);
-      this.camera.fov += (targetFov - this.camera.fov) * 0.08;
-      this.camera.updateProjectionMatrix();
 
       // Move sun with player for crisp shadows
       this.sunLight.position.set(pPos.x + 30, pPos.y + 50, pPos.z + 20);
@@ -483,7 +499,11 @@ export class GameEngine {
       });
     }
 
-    this.composer.render();
+    if (this.renderer.xr.isPresenting) {
+      this.renderer.render(this.scene, this.camera);
+    } else {
+      this.composer.render();
+    }
   };
 
   private handleResize = () => {
@@ -517,6 +537,7 @@ export class GameEngine {
 
   public destroy() {
     this.isRunning = false;
+    this.renderer.setAnimationLoop(null);
     cancelAnimationFrame(this.animFrameId);
     for (const mod of this.modules) mod.dispose();
     window.removeEventListener('resize', this.handleResize);
